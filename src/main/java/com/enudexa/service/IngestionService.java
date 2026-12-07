@@ -2,6 +2,8 @@ package com.enudexa.service;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,10 +39,20 @@ public class IngestionService {
     private final Set<String> tecnmCatalogCampuses;
 
     private final JdbcTemplate jdbcTemplate;
+    private final boolean postgres;
 
-    public IngestionService(JdbcTemplate jdbcTemplate) {
+    @Autowired
+    public IngestionService(
+            JdbcTemplate jdbcTemplate,
+            @Value("${edunexa.database.dialect:sqlserver}") String databaseDialect) {
         this.jdbcTemplate = jdbcTemplate;
+        this.postgres = "postgresql".equalsIgnoreCase(databaseDialect);
         this.tecnmCatalogCampuses = loadTecnmCatalogCampuses();
+    }
+
+    // Keeps the service easy to instantiate in existing unit tests and local SQL Server tooling.
+    IngestionService(JdbcTemplate jdbcTemplate) {
+        this(jdbcTemplate, "sqlserver");
     }
 
     private Set<String> loadTecnmCatalogCampuses() {
@@ -100,22 +112,21 @@ public class IngestionService {
                         UUID.randomUUID(), entry.getValue().nombre(), entry.getValue().area()))
                 .toList();
         if (!nuevasCarreras.isEmpty()) {
-            jdbcTemplate.batchUpdate(
-                    """
-                    INSERT INTO carreras (id, nombre, area)
-                    SELECT ?, ?, ?
-                    WHERE NOT EXISTS (
-                        SELECT 1 FROM carreras WITH (UPDLOCK, HOLDLOCK) WHERE nombre = ?
-                    )
-                    """,
-                    nuevasCarreras,
-                    JDBC_BATCH_SIZE,
-                    (statement, carrera) -> {
-                        statement.setString(1, carrera.id().toString());
-                        statement.setString(2, carrera.nombre());
-                        statement.setString(3, carrera.area());
-                        statement.setString(4, carrera.nombre());
-                    });
+            String insertCarrera = postgres
+                    ? "INSERT INTO carreras (id, nombre, area) VALUES (?, ?, ?) ON CONFLICT (nombre) DO NOTHING"
+                    : """
+                        INSERT INTO carreras (id, nombre, area)
+                        SELECT ?, ?, ?
+                        WHERE NOT EXISTS (
+                            SELECT 1 FROM carreras WITH (UPDLOCK, HOLDLOCK) WHERE nombre = ?
+                        )
+                        """;
+            jdbcTemplate.batchUpdate(insertCarrera, nuevasCarreras, JDBC_BATCH_SIZE, (statement, carrera) -> {
+                setUuid(statement, 1, carrera.id());
+                statement.setString(2, carrera.nombre());
+                statement.setString(3, carrera.area());
+                if (!postgres) statement.setString(4, carrera.nombre());
+            });
             idsCarrerasPorNombre.clear();
             areasPorCarreraId.clear();
             cargarCatalogoCarreras(idsCarrerasPorNombre, areasPorCarreraId);
@@ -145,7 +156,14 @@ public class IngestionService {
                 .toList();
 
         if (!nuevasUniversidades.isEmpty()) {
-            String insertarUniversidad = """
+            String insertarUniversidad = postgres
+                    ? """
+                        INSERT INTO universidades
+                            (id, nombre, tipo, latitud, longitud, direccion, sitio_web, es_tecnm_iztapalapa1)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT (nombre) DO NOTHING
+                        """
+                    : """
                     INSERT INTO universidades
                         (id, nombre, tipo, latitud, longitud, direccion, sitio_web, es_tecnm_iztapalapa1)
                     SELECT ?, ?, ?, ?, ?, ?, ?, ?
@@ -161,8 +179,18 @@ public class IngestionService {
                 .filter(universidad -> universidad.nombre() != null && !universidad.nombre().isBlank())
                 .toList();
         if (!catalogoActualizado.isEmpty()) {
-            jdbcTemplate.batchUpdate(
-                    """
+            String actualizarUniversidad = postgres
+                    ? """
+                        UPDATE universidades
+                        SET tipo = COALESCE(NULLIF(?, ''), tipo),
+                            latitud = COALESCE(?, latitud),
+                            longitud = COALESCE(?, longitud),
+                            direccion = COALESCE(NULLIF(?, ''), direccion),
+                            sitio_web = COALESCE(NULLIF(?, ''), sitio_web),
+                            es_tecnm_iztapalapa1 = CASE WHEN ? THEN TRUE ELSE es_tecnm_iztapalapa1 END
+                        WHERE nombre = ?
+                        """
+                    : """
                     UPDATE universidades
                     SET tipo = COALESCE(NULLIF(?, ''), tipo),
                         latitud = COALESCE(?, latitud),
@@ -171,7 +199,9 @@ public class IngestionService {
                         sitio_web = COALESCE(NULLIF(?, ''), sitio_web),
                         es_tecnm_iztapalapa1 = CASE WHEN ? = 1 THEN 1 ELSE es_tecnm_iztapalapa1 END
                     WHERE nombre = ?
-                    """,
+                    """;
+            jdbcTemplate.batchUpdate(
+                    actualizarUniversidad,
                     catalogoActualizado,
                     JDBC_BATCH_SIZE,
                     (statement, universidad) -> {
@@ -226,34 +256,35 @@ public class IngestionService {
         }
 
         if (!relacionesUnicas.isEmpty()) {
-            List<Object[]> relaciones = relacionesUnicas.stream()
-                    .map(relacion -> new Object[]{
-                            relacion.universidadId(), relacion.carreraId(),
-                            relacion.universidadId(), relacion.carreraId()})
-                    .toList();
-            jdbcTemplate.batchUpdate(
-                    """
+            List<RelacionUniversidadCarrera> relaciones = List.copyOf(relacionesUnicas);
+            String insertarRelacion = postgres
+                    ? "INSERT INTO universidad_carrera (universidad_id, carrera_id) VALUES (?, ?) ON CONFLICT (universidad_id, carrera_id) DO NOTHING"
+                    : """
                     INSERT INTO universidad_carrera (universidad_id, carrera_id)
                     SELECT ?, ?
                     WHERE NOT EXISTS (
                         SELECT 1 FROM universidad_carrera WITH (UPDLOCK, HOLDLOCK)
                         WHERE universidad_id = ? AND carrera_id = ?
                     )
-                    """,
+                    """;
+            jdbcTemplate.batchUpdate(
+                    insertarRelacion,
                     relaciones,
                     JDBC_BATCH_SIZE,
                     (statement, relacion) -> {
-                        statement.setString(1, relacion[0].toString());
-                        statement.setString(2, relacion[1].toString());
-                        statement.setString(3, relacion[2].toString());
-                        statement.setString(4, relacion[3].toString());
+                        setUuid(statement, 1, relacion.universidadId());
+                        setUuid(statement, 2, relacion.carreraId());
+                        if (!postgres) {
+                            setUuid(statement, 3, relacion.universidadId());
+                            setUuid(statement, 4, relacion.carreraId());
+                        }
                     });
         }
     }
 
     private void asignarUniversidad(PreparedStatement statement, UniversidadPersistencia universidad)
             throws SQLException {
-        statement.setString(1, universidad.id().toString());
+        setUuid(statement, 1, universidad.id());
         statement.setString(2, universidad.nombre());
         statement.setString(3, universidad.tipo());
         if (universidad.latitud() == null) {
@@ -269,7 +300,12 @@ public class IngestionService {
         statement.setString(6, universidad.direccion());
         statement.setString(7, universidad.sitioWeb());
         statement.setBoolean(8, universidad.esTecnmIztapalapa1());
-        statement.setString(9, universidad.nombre());
+        if (!postgres) statement.setString(9, universidad.nombre());
+    }
+
+    private void setUuid(PreparedStatement statement, int index, UUID value) throws SQLException {
+        if (postgres) statement.setObject(index, value);
+        else statement.setString(index, value.toString());
     }
 
     private Predicate<String> carreraAplicable(String nombreUniversidad) {
