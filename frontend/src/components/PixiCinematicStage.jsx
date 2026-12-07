@@ -2,39 +2,64 @@ import { useEffect, useRef } from 'react'
 import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
 import { GlowFilter, ShockwaveFilter } from 'pixi-filters'
 import { HERO_SPRITES } from '../data/careers'
+import { ENEMY_SPRITE_ORDER, ENEMY_SPRITE_SETS } from '../data/enemySprites'
 import { prepareArcadeSprite, prepareArcadeSpriteStrip } from '../lib/spriteProcessor'
 
 const HEROES = [
-  { id: 'tech', src: '/assets/heroe-tecnologia.jpg', color: 0x50e9ff },
-  { id: 'industry', src: '/assets/heroe-industria.jpg', color: 0xffad50 },
-  { id: 'construction', src: '/assets/heroe-construccion.jpg', color: 0xe6c27d },
-  { id: 'energy', src: '/assets/heroe-energia.jpg', color: 0xffe15d },
-  { id: 'business', src: '/assets/heroe-negocios.jpg', color: 0x61edaa },
-  { id: 'life', src: '/assets/heroe-vida.jpg', color: 0xff7898 },
+  { id: 'tech', src: '/assets/heroe-tecnologia-run-strip.webp', color: 0x50e9ff, isSheet: true, frameCount: 8, columns: 8, rows: 1 },
+  { id: 'industry', src: '/assets/heroe-industria-run-strip.webp', color: 0xffad50, isSheet: true, frameCount: 8, columns: 8, rows: 1 },
+  { id: 'construction', src: '/assets/heroe-construccion-run-strip.webp', color: 0xe6c27d, isSheet: true, frameCount: 8, columns: 8, rows: 1 },
+  { id: 'energy', src: '/assets/heroe-energia-run-strip.webp', color: 0xffe15d, isSheet: true, frameCount: 8, columns: 8, rows: 1 },
+  { id: 'business', src: '/assets/heroe-negocios-run-strip.webp', color: 0x61edaa, isSheet: true, frameCount: 8, columns: 8, rows: 1 },
+  { id: 'life', src: '/assets/heroe-vida-run-strip.webp', color: 0xff7898, isSheet: true, frameCount: 8, columns: 8, rows: 1 },
 ]
-const ENEMIES = [
-  { id: 'colossus', src: '/assets/enemigo-coloso.jpg', color: 0xff344f },
-  { id: 'moros', src: '/assets/moros-boss.jpg', color: 0xff173f },
-  { id: 'soldier', src: '/assets/enemigo-soldado.jpg', color: 0xff344f },
-  { id: 'drone', src: '/assets/enemigo-dron.jpg', color: 0xff344f },
-]
+const ENEMIES = ENEMY_SPRITE_ORDER.map((id) => {
+  const enemy = ENEMY_SPRITE_SETS[id]
+  return { id, src: enemy.walk.src, color: enemy.color, isSheet: true, ...enemy.walk }
+})
 const RUN_STRIPS = [
-  ...HEROES.map((hero) => ({ id: hero.id, src: `/assets/heroe-${hero.id === 'tech' ? 'tecnologia' : hero.id === 'industry' ? 'industria' : hero.id === 'construction' ? 'construccion' : hero.id === 'energy' ? 'energia' : hero.id === 'business' ? 'negocios' : 'vida'}-run-strip.png` })),
-  { id: 'moros', src: '/assets/moros-ataque-strip.png' },
-  { id: 'soldier', src: '/assets/enemigo-soldado-run-strip.png' },
-  { id: 'drone', src: '/assets/enemigo-dron-hover-strip.png' },
-  { id: 'colossus', src: '/assets/enemigo-coloso-walk-strip.png' },
-  { id: 'noni', src: '/assets/nino-guia-strip.png' },
   { id: 'npc-boy', src: '/assets/npc-estudiante-hombre-run-strip.png' },
   { id: 'npc-girl', src: '/assets/npc-estudiante-mujer-run-strip.png' },
   { id: 'npc-teacher', src: '/assets/npc-maestro-run-strip.png' },
 ]
+const ATTACK_STRIPS = HEROES.map((hero) => ({
+  id: hero.id,
+  src: `/assets/heroe-${hero.id === 'tech' ? 'tecnologia' : hero.id === 'industry' ? 'industria' : hero.id === 'construction' ? 'construccion' : hero.id === 'energy' ? 'energia' : hero.id === 'business' ? 'negocios' : 'vida'}-attack-strip.webp`,
+}))
+const ENEMY_ATTACK_STRIPS = ENEMY_SPRITE_ORDER.map((id) => ({ id, ...ENEMY_SPRITE_SETS[id].attack }))
 const NPC_SPRITES = [
   { id: 'npc-boy', src: '/assets/npc-estudiante-hombre.webp', isNpc: true, role: 'studentJog', routeRate: .58, start: .27, routeRange: .08, y: .9, stepRate: 13.2 },
   { id: 'npc-girl', src: '/assets/npc-estudiante-mujer.webp', isNpc: true, role: 'studentBrisk', routeRate: .43, start: .53, routeRange: .085, y: .9, stepRate: 9.2 },
   { id: 'npc-teacher', src: '/assets/npc-maestro.webp', isNpc: true, role: 'teacherPatrol', routeRate: .31, start: .79, routeRange: .065, y: .9, stepRate: 5.1 },
 ]
 const rgb = (hex) => hex
+
+function guideGestureFrame(scene, time) {
+  const actTime = scene === 0 ? time - 2.15 : scene === 2 ? time - 11.5 : time - 17.5
+  if (scene === 0) {
+    if (actTime < .45) return 0 // Entra y establece contacto.
+    if (actTime < 1.05) return 1 // Habla directamente al alumno.
+    if (actTime < 1.7) return 2 // Presenta EDUNEXA.
+    if (actTime < 2.45) return 3 // Señala las opciones.
+    if (actTime < 2.9) return 4
+    return 5 // Cierra con una invitación abierta.
+  }
+  if (scene === 2) {
+    if (actTime < .45) return 0
+    if (actTime < 1.1) return 1
+    if (actTime < 2.1) return 2 // Presenta a los héroes.
+    if (actTime < 3.8) return 3 // Los señala mientras llegan.
+    if (actTime < 4.7) return 4
+    return 5 // Invita a elegir un camino.
+  }
+  if (scene === 3) {
+    if (actTime < .55) return 0
+    if (actTime < 1.45) return 3 // Señala el camino.
+    if (actTime < 2.5) return 4
+    return 5 // Despedida alentadora.
+  }
+  return 0
+}
 
 function makeGraphics() {
   const graphic = new Graphics()
@@ -77,33 +102,41 @@ function drawBackdrop(graphics, w, h, time, pointer, landing = false) {
 
 function drawDayBackdrop(graphics, w, h, time, pointer) {
   graphics.clear()
-  graphics.rect(0, 0, w, h).fill({ color: 0x72b9ed })
-  graphics.rect(0, h * .35, w, h * .36).fill({ color: 0xa7d9f4, alpha: .72 })
-  graphics.circle(w * (.79 - pointer.x * .01), h * .2, Math.min(w, h) * .055).fill({ color: 0xffefb0, alpha: .95 })
-  for (let cloud = 0; cloud < 5; cloud += 1) {
-    const x = ((cloud * .24 + time * .003) % 1) * w
-    const y = h * (.18 + (cloud % 3) * .075)
-    graphics.ellipse(x, y, w * .07, h * .018).fill({ color: 0xf1fbff, alpha: .72 })
-    graphics.circle(x - w * .024, y - h * .012, h * .025).fill({ color: 0xf1fbff, alpha: .72 })
-    graphics.circle(x + w * .009, y - h * .017, h * .032).fill({ color: 0xf1fbff, alpha: .72 })
-  }
-  graphics.poly([0, h * .62, w * .17, h * .38, w * .34, h * .62, w * .53, h * .42, w * .73, h * .63, w, h * .4, w, h, 0, h]).fill({ color: 0x527f77 })
-  graphics.poly([0, h * .69, w * .22, h * .51, w * .4, h * .69, w * .64, h * .5, w * .82, h * .7, w, h * .55, w, h, 0, h]).fill({ color: 0x346c59 })
-  const campusY = h * .66
-  for (let building = 0; building < 8; building += 1) {
-    const bw = w * (.105 + (building % 3) * .018)
-    const bh = h * (.1 + (building % 4) * .025)
-    const x = building * w * .13 - pointer.x * 5
-    const y = campusY - bh
-    graphics.rect(x, y, bw, bh).fill({ color: building % 2 ? 0xd7c9a7 : 0xe5dbbf })
-    graphics.rect(x, y, bw, h * .012).fill({ color: 0x34749a })
-    for (let row = 0; row < 2; row += 1) for (let col = 0; col < 3; col += 1) {
-      graphics.rect(x + bw * (.16 + col * .27), y + bh * (.3 + row * .32), bw * .12, h * .016).fill({ color: 0x397798, alpha: .9 })
+  // Keep a complete, recognizable scene visible while the WebP panoramas load
+  // over a slower mobile connection or through the temporary demo tunnel.
+  const sky = [0x25112e, 0x32152f, 0x4b1a34, 0x642137, 0x812b3b, 0x642039, 0x3b1935, 0x171529]
+  sky.forEach((color, index) => graphics.rect(0, h * index / sky.length, w, h / sky.length + 1).fill({ color }))
+
+  const sunX = w * (.52 + pointer.x * .01)
+  const sunY = h * .29 + pointer.y * 3
+  const sunRadius = Math.min(w, h) * .17
+  graphics.circle(sunX, sunY, sunRadius * 1.7).fill({ color: 0xff3b56, alpha: .09 })
+  graphics.circle(sunX, sunY, sunRadius * 1.26).stroke({ color: 0xff5567, width: 3, alpha: .52 })
+  graphics.circle(sunX, sunY, sunRadius).fill({ color: 0x180d25 })
+
+  const ridge = (points, color, alpha) => graphics.poly(points.flatMap(([x, y]) => [x * w, y * h]))
+    .lineTo(w, h).lineTo(0, h).closePath().fill({ color, alpha })
+  ridge([[0,.66],[.12,.57],[.2,.6],[.34,.47],[.45,.53],[.57,.44],[.68,.58],[.79,.49],[.9,.55],[1,.45]], 0x30203a, .95)
+  ridge([[0,.74],[.15,.66],[.28,.68],[.4,.59],[.52,.65],[.66,.56],[.78,.67],[.9,.59],[1,.64]], 0x192239, .96)
+
+  const groundY = h * .8
+  const blocks = 14
+  for (let index = 0; index < blocks; index += 1) {
+    const blockWidth = w / blocks + 2
+    const x = index * w / blocks - 1 + pointer.x * (index % 2 ? 5 : -5)
+    const height = h * (.08 + ((index * 7) % 5) * .018)
+    const y = groundY - height
+    graphics.rect(x, y, blockWidth, height).fill({ color: index % 2 ? 0x161b2d : 0x21182d, alpha: .98 })
+    graphics.rect(x, y, blockWidth, 2).fill({ color: index % 3 ? 0x4ac4d1 : 0xf25d65, alpha: .65 })
+    for (let row = 0; row < 3; row += 1) {
+      for (let column = 0; column < 3; column += 1) {
+        const lit = (index * 5 + row * 3 + column) % 4 !== 0
+        if (lit) graphics.rect(x + 5 + column * Math.max(8, blockWidth / 4), y + 6 + row * 9, 3, 4)
+          .fill({ color: (index + row) % 2 ? 0xffbd68 : 0x6bd8df, alpha: .68 })
+      }
     }
   }
-  graphics.rect(0, h * .72, w, h * .28).fill({ color: 0x66815b })
-  graphics.rect(0, h * .83, w, h * .17).fill({ color: 0x515b61 })
-  graphics.rect(0, h * .82, w, h * .015).fill({ color: 0xe8cc76 })
+  graphics.rect(0, groundY, w, h - groundY).fill({ color: 0x100f20, alpha: .9 })
 }
 
 function drawFloor(graphics, w, h, time, targetX, targetY) {
@@ -141,14 +174,15 @@ function setSprite(sprite, texture, glow, scale, x, y, preserveHeight = false) {
   const ratio = preserveHeight ? scale / sprite.texture.height : Math.min(scale / sprite.texture.height, scale * .66 / sprite.texture.width)
   sprite.scale.set(ratio)
   sprite.position.set(x, y)
+  sprite.renderable = true
   sprite.visible = true
 }
 
-export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed = 0, onStart }) {
+export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed = 0, onStart, onReady }) {
   const hostRef = useRef(null)
   const pointerRef = useRef({ x: 0, y: 0 })
-  const liveRef = useRef({ scene, elapsed, onStart })
-  liveRef.current = { scene, elapsed, onStart }
+  const liveRef = useRef({ scene, elapsed, onStart, onReady })
+  liveRef.current = { scene, elapsed, onStart, onReady }
 
   useEffect(() => {
     let disposed = false
@@ -165,7 +199,8 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
     const pointerLeave = () => { pointerRef.current.x = 0; pointerRef.current.y = 0 }
     const setup = async () => {
       app = new Application()
-      await app.init({ resizeTo: host, backgroundColor: 0x100d22, antialias: false, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 1.5), preference: 'webgl', powerPreference: 'high-performance' })
+      const cinematicBackground = getComputedStyle(document.documentElement).getPropertyValue('--palette-background').trim().replace(/^#/, '')
+      await app.init({ resizeTo: host, backgroundColor: Number.parseInt(cinematicBackground || '2b1c33', 16), antialias: false, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 1.5), preference: 'webgl', powerPreference: 'high-performance' })
       initialized = true
       if (disposed) { app.destroy(true, { children: true }); return }
       host.appendChild(app.canvas)
@@ -185,9 +220,18 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
       let panoramaReady = false
       let panoramaDomainReady = false
       let previousPanoramaReady = false
+      let firstSceneSpritesReady = mode === 'landing'
+      let daytimeBackdropSettled = false
+      let notifiedReady = false
+      const notifyReady = () => {
+        if (disposed || notifiedReady || !firstSceneSpritesReady || !daytimeBackdropSettled) return
+        notifiedReady = true
+        liveRef.current.onReady?.()
+      }
       const loadPanorama = (sprite, src, onReady) => {
         const image = new Image()
         image.decoding = 'async'
+        image.fetchPriority = src.includes('moros-panorama') ? 'low' : 'high'
         image.onload = () => {
           if (disposed) return
           sprite.texture = Texture.from(image)
@@ -195,22 +239,30 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
           sprite.visible = true
           onReady()
         }
-        image.onerror = () => { /* Usa el fondo disponible si una panorámica no carga. */ }
+        image.onerror = () => {
+          if (src.includes('diurna-panorama')) { daytimeBackdropSettled = true; notifyReady() }
+        }
         image.src = src
       }
-      loadPanorama(panoramaDay, mode === 'intro' ? '/assets/edunexa-campus-diurna-panorama.png' : '/assets/edunexa-campus-panorama.png', () => { panoramaReady = true })
-      if (mode === 'intro') loadPanorama(panoramaDomain, '/assets/edunexa-campus-moros-panorama.png', () => { panoramaDomainReady = true })
+      loadPanorama(panoramaDay, '/assets/edunexa-campus-diurna-panorama.webp', () => {
+        panoramaReady = true
+        daytimeBackdropSettled = true
+        notifyReady()
+      })
+      if (mode === 'intro') loadPanorama(panoramaDomain, '/assets/edunexa-campus-moros-panorama.webp', () => { panoramaDomainReady = true })
       const ambient = createParticles(particleLayer, mode === 'landing' ? 42 : 54, mode === 'landing' ? 4 : 9)
-      const sources = mode === 'landing'
-        ? [{ id: 'moros', src: HERO_SPRITES.morosBoss, color: 0xff304d }]
-        : [{ id: 'noni', src: '/assets/nino-hernandez.webp', color: 0x48eaff }, ...HEROES, ...ENEMIES, ...NPC_SPRITES]
+      const moros = { id: 'moros', src: HERO_SPRITES.morosBoss, color: 0xff304d, isSheet: true, frameCount: 8, columns: 4, rows: 2 }
+      const guide = { id: 'noni', src: '/assets/nino-guia-strip.png', color: 0x48eaff, isSheet: true, frameCount: 8, columns: 8, rows: 1 }
+      const firstEnemies = ENEMIES.slice(0, 3)
+      const secondaryEnemies = ENEMIES.slice(3)
+      const firstSceneSources = [guide, ...firstEnemies, moros]
       const sprites = new Map()
-      // Never hold the first painted frame hostage to every character sheet. The
-      // background and fallback skyline can render while sprites are prepared.
-      const loadCharacters = (async () => {
-        await Promise.all(sources.map(async (item) => {
+      const loadCharacter = async (item) => {
           try {
-            const processed = await prepareArcadeSprite(item.src)
+            const sheet = item.isSheet
+              ? await prepareArcadeSpriteStrip(item.src, item.frameCount, { columns: item.columns, rows: item.rows })
+              : null
+            const processed = sheet ? { canvas: sheet.frames[0] } : await prepareArcadeSprite(item.src)
             if (disposed) return
             const texture = Texture.from(processed.canvas)
             texture.source.scaleMode = 'nearest'
@@ -218,36 +270,100 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
             const shadow = makeGraphics()
             shadow.visible = false
             characterLayer.addChild(shadow)
-            const glow = item.isNpc ? null : new GlowFilter({ distance: 18, outerStrength: 2.2, color: rgb(item.color), quality: .16 })
+            const glow = item.isNpc || item.id === 'noni' ? null : new GlowFilter({ distance: 18, outerStrength: 2.2, color: rgb(item.color), quality: .16 })
             sprite.filters = glow ? [glow] : []
             sprite.visible = false
             characterLayer.addChild(sprite)
-            sprites.set(item.id ?? item.src, { sprite, texture, color: item.color, source: item.src, glow, shadow, isNpc: Boolean(item.isNpc) })
+            const frames = sheet?.frames.map((frame) => {
+              const frameTexture = Texture.from(frame)
+              frameTexture.source.scaleMode = 'nearest'
+              return frameTexture
+            })
+            sprites.set(item.id ?? item.src, { sprite, texture, frames, color: item.color, source: item.src, glow, shadow, isNpc: Boolean(item.isNpc) })
           } catch { /* Omit an unavailable asset without interrupting the cinematic. */ }
-        }))
-        if (disposed || mode !== 'intro') return
-        await Promise.all(RUN_STRIPS.map(async ({ id, src }) => {
+      }
+      const loadBatch = async (items, concurrency = 2) => {
+        let next = 0
+        const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+          while (!disposed && next < items.length) {
+            const item = items[next]
+            next += 1
+            await item.load()
+          }
+        })
+        await Promise.all(workers)
+      }
+      const loadRunStrip = async ({ id, src, frameIndices, normalizeHeightFrames }) => {
           const entry = sprites.get(id)
           if (!entry) return
           try {
-            const strip = await prepareArcadeSpriteStrip(src, 8)
+            const strip = await prepareArcadeSpriteStrip(src, 8, normalizeHeightFrames ? { normalizeHeightFrames } : {})
             if (disposed) return
+            entry.frameIndices = frameIndices
             entry.frames = strip.frames.map((frame) => {
               const texture = Texture.from(frame)
               texture.source.scaleMode = 'nearest'
               return texture
             })
           } catch { /* Keep the solid character visible when a run strip is unavailable. */ }
-        }))
-      })()
-      loadCharacters.catch(() => { /* Individual unavailable sprites never block the opening. */ })
+      }
+      const loadAttackStrip = async ({ id, src, sources, frameCount = 6, columns = 6, rows = 1 }) => {
+          const entry = sprites.get(id)
+          if (!entry) return
+          try {
+            const frames = sources
+              ? await Promise.all(sources.map(async (imageSrc) => (await prepareArcadeSprite(imageSrc)).canvas))
+              : (await prepareArcadeSpriteStrip(src, frameCount, { columns, rows })).frames
+            if (disposed) return
+            entry.attackFrames = frames.map((frame) => {
+              const texture = Texture.from(frame)
+              texture.source.scaleMode = 'nearest'
+              return texture
+            })
+          } catch { /* La pose de carrera sigue disponible si falta una hoja de ataque. */ }
+      }
+      if (mode === 'landing') {
+        loadCharacter(moros)
+      } else {
+        // Bring up only what the opening needs first. Hero sheets and the later
+        // enemy group are decoded in small batches while the first act plays.
+        void (async () => {
+          await loadBatch(firstSceneSources.map((item) => ({ load: () => loadCharacter(item) })), 3)
+          if (disposed) return
+          firstSceneSpritesReady = true
+          notifyReady()
+          // Scene one alternates enemy groups every 2.4 seconds. Prepare the
+          // next group before the NPC decoration so it never swaps to an empty lane.
+          await loadBatch(secondaryEnemies.map((item) => ({ load: () => loadCharacter(item) })), 2)
+          await loadBatch(NPC_SPRITES.map((item) => ({ load: () => loadCharacter(item) })), 2)
+          await loadBatch([
+            ...ENEMY_ATTACK_STRIPS.filter(({ id }) => firstEnemies.some((enemy) => enemy.id === id)).map((item) => ({ load: () => loadAttackStrip(item) })),
+            ...RUN_STRIPS.map((item) => ({ load: () => loadRunStrip(item) })),
+          ], 2)
+          await loadBatch(HEROES.map((item) => ({ load: () => loadCharacter(item) })), 2)
+          await loadBatch([
+            ...ENEMY_ATTACK_STRIPS.filter(({ id }) => secondaryEnemies.some((enemy) => enemy.id === id)).map((item) => ({ load: () => loadAttackStrip(item) })),
+            ...ATTACK_STRIPS.map((item) => ({ load: () => loadAttackStrip(item) })),
+          ], 2)
+        })().catch(() => { /* An unavailable asset never blocks the opening. */ })
+      }
 
       const shock = new ShockwaveFilter({ center: { x: .5, y: .43 }, speed: 480, amplitude: 22, wavelength: 115, brightness: 1.4, radius: -1, time: 0 })
       let previousScene = -1
       let width = 0; let height = 0
+      let lastElapsedValue = null
+      let elapsedUpdatedAt = performance.now()
       const draw = () => {
         const w = host.clientWidth || 1; const h = host.clientHeight || 1
-        const { scene: act, elapsed: seconds } = liveRef.current
+        const { scene: act, elapsed: reportedElapsed } = liveRef.current
+        const now = performance.now()
+        if (reportedElapsed !== lastElapsedValue) {
+          lastElapsedValue = reportedElapsed
+          elapsedUpdatedAt = now
+        }
+        // React updates the story clock at 10 Hz. Interpolate between those
+        // updates so sprite cycles and movement stay smooth on phone browsers.
+        const seconds = reportedElapsed + Math.min(.12, (now - elapsedUpdatedAt) / 1000)
         const pointer = pointerRef.current
         if (w !== width || h !== height || act !== previousScene || panoramaReady !== previousPanoramaReady) {
           width = w; height = h; previousScene = act
@@ -275,24 +391,12 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
         domainTint.clear()
         if (mode === 'intro' && domainBlend > 0) {
           const takeover = Math.max(0, Math.min(1, (seconds - 5.5) / .58))
-          const pulse = (.12 + (Math.sin(seconds * 4.1) + 1) * .075) * domainBlend
-          domainTint.rect(0, 0, w, h).fill({ color: 0x25040c, alpha: pulse })
-          for (let edge = 0; edge < 5; edge += 1) {
-            const inset = edge * Math.min(w, h) * .035
-            domainTint.rect(inset, inset, w - inset * 2, h - inset * 2).stroke({ color: 0x10030a, width: Math.min(w, h) * .026, alpha: (.08 + edge * .025) * domainBlend })
-          }
-          const pulseX = w * (.5 + Math.sin(seconds * 1.6) * .18)
-          const pulseY = h * (.44 + Math.sin(seconds * 2.3) * .025)
-          const pulseRadius = Math.min(w, h) * (.12 + domainProgress * .48)
-          // A spreading crimson breach makes the change read as an event, not a red filter.
-          domainTint.circle(pulseX, pulseY, pulseRadius).fill({ color: 0xe7193d, alpha: (.1 + pulse * .16) * domainBlend })
-          domainTint.circle(pulseX, pulseY, pulseRadius * .72).stroke({ color: 0xff405e, width: Math.max(2, Math.min(w, h) * .009), alpha: (.16 + (1 - takeover) * .38) * domainBlend })
-          if (domainProgress < 1) {
+          const pulse = (.07 + (Math.sin(seconds * 4.1) + 1) * .025) * domainBlend
+          domainTint.rect(0, 0, w, h).fill({ color: 0x3a0815, alpha: pulse })
+          if (domainProgress < .62) {
             const breachX = w * (.14 + takeover * .72)
-            domainTint.moveTo(breachX - w * .16, h * .08).lineTo(breachX + w * .08, h * .42).lineTo(breachX - w * .06, h * .58).lineTo(breachX + w * .18, h * .94)
-              .stroke({ color: 0xff5264, width: Math.max(2, w * .0025), alpha: (1 - takeover) * .72 })
-            domainTint.moveTo(breachX - w * .12, h * .1).lineTo(breachX + w * .11, h * .43).lineTo(breachX - w * .025, h * .57).lineTo(breachX + w * .21, h * .92)
-              .stroke({ color: 0xffd4bb, width: Math.max(1, w * .0008), alpha: (1 - takeover) * .62 })
+            domainTint.moveTo(breachX - w * .035, h * .22).lineTo(breachX + w * .018, h * .43).lineTo(breachX - w * .025, h * .58).lineTo(breachX + w * .04, h * .76)
+              .stroke({ color: 0xff6575, width: Math.max(2, w * .0016), alpha: (1 - takeover) * .48 })
           }
         }
         if (mode === 'landing') drawFloor(floor, w, h, seconds, w * (.5 + pointer.x * .02), h * .91)
@@ -315,11 +419,13 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
         }
         if (!panoramaReady) background.position.set(pointer.x * 2, pointer.y * 2)
         const time = seconds
-        sprites.forEach(({ sprite, shadow }) => { sprite.visible = false; shadow.visible = false })
-        const put = (id, x, base, maxHeight, aura, z = 1, frameIndex = 0, flip = false) => {
+        sprites.forEach(({ sprite, shadow }) => { sprite.visible = false; sprite.renderable = false; shadow.visible = false })
+        const put = (id, x, base, maxHeight, aura, z = 1, frameIndex = 0, flip = false, animation = 'run') => {
           const entry = sprites.get(id)
           if (!entry) return
-          const texture = frameIndex >= 0 && entry.frames?.length ? entry.frames[frameIndex % entry.frames.length] : entry.texture
+          const frames = animation === 'attack' && entry.attackFrames?.length ? entry.attackFrames : entry.frames
+          const selectedFrame = entry.frameIndices?.[frameIndex % entry.frameIndices.length] ?? frameIndex
+          const texture = frameIndex >= 0 && frames?.length ? frames[selectedFrame % frames.length] : entry.texture
           const float = Math.sin(time * 2.1 + z) * 3
           const breathing = 1 + Math.sin(time * 2.4 + z) * .012
           const targetHeight = maxHeight * breathing
@@ -335,18 +441,22 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
           }
           entry.sprite.zIndex = z + .01
         }
+        const portraitPhone = w <= 700 && h > w
+        const compactLandscapePhone = w <= 1000 && h <= 560 && w > h
         const scale = Math.min(w / 1440, h / 800, 1.35)
-        const actorHeight = Math.min(h * .27, w * .22)
+        const actorHeight = portraitPhone
+          ? Math.min(h * .17, w * .16)
+          : compactLandscapePhone ? Math.min(h * .31, w * .15) : Math.min(h * .27, w * .22)
         if (mode === 'landing') {
-          put('moros', w * (.55 + pointer.x * .016), h * .95 + pointer.y * 3, Math.min(h * .86, w * .61), 0xff2547, 1)
+          put('moros', w * (.55 + pointer.x * .016), h * .95 + pointer.y * 3, Math.min(h * .86, w * .61), 0xff2547, 1, Math.floor(seconds * 2.2))
         } else if (act === 0) {
           // First let the premise land; Nino enters only after its opening card.
           if (time >= 2.15) {
-            put('noni', w * .12, h * .9, actorHeight, 0x45ecff, 9, Math.floor(time * 2.4))
+            put('noni', w * .12, h * (portraitPhone ? .77 : compactLandscapePhone ? .74 : .9), actorHeight * (portraitPhone ? .9 : 1), null, 9, guideGestureFrame(act, time))
             const guideSprite = sprites.get('noni')?.sprite
             if (guideSprite) {
               guideSprite.alpha = Math.min(1, (time - 2.15) / .45)
-              guideSprite.rotation = Math.sin(time * 1.7) * .012
+              guideSprite.rotation = 0
             }
           }
           NPC_SPRITES.forEach((npc, index) => {
@@ -360,7 +470,7 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
             const bob = Math.abs(Math.sin(poseStep)) * h * bobScale
             const size = actorHeight
             const movingLeft = Math.cos(routePhase) < 0
-            put(npc.id, x, h * npc.y + bob, size, null, index, Math.floor(poseStep / (Math.PI * 2) * 8), movingLeft)
+            put(npc.id, x, h * (portraitPhone ? .77 : compactLandscapePhone ? .74 : npc.y) + bob, size, null, index, Math.floor(poseStep / (Math.PI * 2) * 8), movingLeft)
             const npcSprite = sprites.get(npc.id)?.sprite
             if (npcSprite) {
               const sway = npc.role === 'studentJog' ? .024 : npc.role === 'studentBrisk' ? .012 : .005
@@ -371,16 +481,54 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
           })
           if (time > 3.8) { shock.center = { x: .67, y: .42 }; shock.time = (time - 3.8) * 1.2 }
         } else if (act === 1) {
-          const advance = (time - 5.5) * w * .012
-          put('soldier', w * .2 + advance, h * .9, actorHeight, 0xff304d, 2, Math.floor(time * 10))
-          put('colossus', w * .4 + advance * .48, h * .9, actorHeight, 0xff304d, 3, Math.floor(time * 7))
-          put('drone', w * .8 - advance * .4, h * .68 + Math.sin(time * 3) * h * .018, actorHeight, 0xff304d, 4, Math.floor(time * 11), true)
-          put('moros', w * (.61 + pointer.x * .008), h * .9, actorHeight, 0xff173f, 6, Math.floor((time - 5.5) * 8))
+          const batch = Math.floor((time - 5.5) / 2.4) % 2
+          const visibleEnemies = ENEMIES.slice(batch * 3, batch * 3 + 3)
+          const lanes = portraitPhone ? [.19, .46, .72] : [.19, .46, .71]
+          visibleEnemies.forEach((enemy, index) => {
+            const attackBeat = (time - 5.5) * 1.9 + index * 1.8 + batch * .8
+            const attackWave = (Math.sin(attackBeat) + 1) / 2
+            const winding = attackWave > .6 && attackWave <= .82
+            const attack = attackWave > .82
+            const windup = winding ? (attackWave - .6) / .22 : 0
+            const strike = attack ? (attackWave - .82) / .18 : 0
+            const animation = attack ? 'attack' : 'run'
+            const frame = attack ? Math.floor(time * 12 + index * 1.5) : Math.floor(time * 11 + index * 1.5)
+            const direction = lanes[index] < .5 ? 1 : -1
+            const laneSway = Math.sin(time * 2.2 + index * 2.2 + batch) * (compactLandscapePhone ? .016 : .011)
+            const lunge = attack ? (1 - Math.abs(strike - .48) / .52) * (compactLandscapePhone ? .07 : .045) : -windup * .014
+            const step = time * (8.3 + index * .35) + index * 1.5
+            const bob = Math.abs(Math.sin(step)) * h * (compactLandscapePhone ? .018 : .012)
+            const base = portraitPhone ? .77 : compactLandscapePhone ? .91 + attackWave * .014 : .9 - (index === 1 ? .025 : 0)
+            put(enemy.id, w * (lanes[index] + laneSway + direction * lunge), h * base - bob, actorHeight * (compactLandscapePhone ? .98 : .84), enemy.color, 2 + index, frame, false, animation)
+            const enemySprite = sprites.get(enemy.id)?.sprite
+            if (enemySprite) {
+              enemySprite.rotation = attack
+                ? direction * (.07 + strike * .08)
+                : Math.sin(step) * .035 + (winding ? direction * windup * .035 : 0)
+              enemySprite.scale.y *= attack ? .94 + strike * .04 : winding ? 1 - windup * .07 : 1 + Math.abs(Math.sin(step)) * .025
+              enemySprite.scale.x *= attack ? 1.04 : 1
+            }
+          })
+          const morosMovement = compactLandscapePhone ? Math.sin((time - 5.5) * 2.1) * .024 : 0
+          const morosBase = portraitPhone ? .77 : compactLandscapePhone ? .93 + Math.abs(morosMovement) * .25 : .9
+          put('moros', w * ((portraitPhone ? .84 : compactLandscapePhone ? .88 + morosMovement : .88) + pointer.x * .008), h * morosBase, actorHeight * (compactLandscapePhone ? 1.22 : .98), 0xff173f, 6, Math.floor((time - 5.5) * 2.4))
         } else if (act === 2) {
           // Six staggered arrivals split across the depth of the campus. The actors
           // keep moving and firing so this reads as a rescue, not a roster lineup.
+          // MOROS belongs to the villain and finale beats only; hide him explicitly
+          // here as a guard against a stale character frame during scene changes.
+          const morosEntry = sprites.get('moros')
+          if (morosEntry) { morosEntry.sprite.visible = false; morosEntry.sprite.renderable = false; morosEntry.shadow.visible = false }
           const actTime = time - 11.5
-          const formation = [
+          const formation = portraitPhone ? [
+            { x: .2, y: .58, fromRight: false }, { x: .5, y: .56, fromRight: true },
+            { x: .8, y: .58, fromRight: false }, { x: .2, y: .73, fromRight: true },
+            { x: .5, y: .71, fromRight: false }, { x: .8, y: .73, fromRight: true },
+          ] : compactLandscapePhone ? [
+            { x: .14, y: .8, fromRight: false }, { x: .29, y: .8, fromRight: true },
+            { x: .44, y: .8, fromRight: false }, { x: .59, y: .8, fromRight: true },
+            { x: .74, y: .8, fromRight: false }, { x: .89, y: .8, fromRight: true },
+          ] : [
             { x: .12, y: .91, fromRight: false }, { x: .29, y: .77, fromRight: true },
             { x: .46, y: .91, fromRight: false }, { x: .63, y: .77, fromRight: true },
             { x: .80, y: .91, fromRight: false }, { x: .92, y: .77, fromRight: true },
@@ -391,15 +539,19 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
             const arrival = 1 - (1 - local) ** 3
             const startX = pose.fromRight ? 1.14 + index * .018 : -.16 - index * .016
             const combatBeat = Math.max(0, actTime - .8 - index * .1)
-            const lunge = Math.max(0, Math.sin(combatBeat * 3.1 + index * 1.4)) * w * .012
-            const jump = Math.max(0, Math.sin(combatBeat * 2.4 + index * 1.2)) * h * (index % 2 ? .024 : .012)
-            const x = w * (startX + (pose.x - startX) * arrival) + (pose.fromRight ? -lunge : lunge)
+            const stride = Math.sin(combatBeat * 5.4 + index * 1.35)
+            const patrol = stride * w * (compactLandscapePhone ? .024 : .014)
+            const lunge = Math.max(0, Math.sin(combatBeat * 3.1 + index * 1.4)) * w * (compactLandscapePhone ? .022 : .014)
+            const jump = Math.abs(Math.sin(combatBeat * 4.3 + index * 1.2)) * h * (compactLandscapePhone ? .035 : .018)
+            const x = w * (startX + (pose.x - startX) * arrival) + (pose.fromRight ? -1 : 1) * (patrol + lunge)
             const base = h * pose.y - jump
-            const frame = Math.floor(time * (local < 1 ? 13 : 9) + index * 2)
-            put(hero.id, x, base, actorHeight, hero.color, 2 + index, frame, pose.fromRight && local < .82)
-
             // Each hero's shot has its own color, cadence and trajectory.
             const firing = Math.sin(combatBeat * (2.5 + index * .08) + index * 1.7) > -.28
+            const attackPose = firing && local >= .7
+            const frame = attackPose
+              ? Math.floor(combatBeat * 10 + index * 1.25)
+              : Math.floor(time * (local < 1 ? 15 : 12) + index * 2)
+            put(hero.id, x, base, actorHeight, hero.color, 2 + index, frame, pose.fromRight && local < .82, attackPose ? 'attack' : 'run')
             if (!firing || local < .7) return
             const dir = pose.fromRight && local < .82 ? -1 : 1
             const muzzleX = x + dir * actorHeight * .2
@@ -416,11 +568,25 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
             }
             visor.circle(muzzleX, muzzleY, 2 + (Math.sin(time * 17 + index) + 1) * 2).fill({ color: 0xfff1b1, alpha: .55 })
           })
+          // Nino stands beside the formation and gestures in sync with his line:
+          // he presents the heroes, points them out, then invites the student to choose.
+          const guideBounce = Math.abs(Math.sin((time - 11.5) * 3.2)) * h * .003
+          put('noni', w * (portraitPhone ? .105 : compactLandscapePhone ? .055 : .052), h * (portraitPhone ? .77 : compactLandscapePhone ? .8 : .93) + guideBounce, actorHeight * (portraitPhone ? .84 : compactLandscapePhone ? .8 : 1), null, 9, guideGestureFrame(act, time))
+          const guideSprite = sprites.get('noni')?.sprite
+          if (guideSprite) guideSprite.rotation = 0
         } else {
           // Final beat: three heroes form a moving spearhead, while MOROS is
           // forced back into the rift. The guide remains large enough to read.
           const finale = time - 17.5
-          const leaders = [
+          const leaders = portraitPhone ? [
+            { id: 'tech', x: .24, y: .65, color: 0x53e9ff },
+            { id: 'industry', x: .5, y: .61, color: 0xffa94c },
+            { id: 'life', x: .76, y: .65, color: 0x85f7ff },
+          ] : compactLandscapePhone ? [
+            { id: 'tech', x: .24, y: .8, color: 0x53e9ff },
+            { id: 'industry', x: .5, y: .8, color: 0xffa94c },
+            { id: 'life', x: .76, y: .8, color: 0x85f7ff },
+          ] : [
             { id: 'tech', x: .22, y: .9, color: 0x53e9ff },
             { id: 'industry', x: .45, y: .77, color: 0xffa94c },
             { id: 'life', x: .65, y: .91, color: 0x85f7ff },
@@ -438,12 +604,14 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
             visor.moveTo(beamEnd - 8, beamY - 6).lineTo(beamEnd + 6, beamY).lineTo(beamEnd - 8, beamY + 6).stroke({ color: 0xffedb0, width: 2, alpha: beamPulse })
           })
           const bossRetreat = Math.min(1, Math.max(0, (finale - .2) / 2.7))
-          const morosX = w * (.82 + bossRetreat * .3)
-          const morosHeight = Math.min(h * .52, w * .34)
-          put('moros', morosX, h * .93, morosHeight, 0xff173f, 8, Math.floor(time * 8), true)
+          const morosX = w * (.82 + bossRetreat * (portraitPhone ? .12 : .3))
+          const morosHeight = portraitPhone ? Math.min(h * .28, w * .34) : Math.min(h * .52, w * .34)
+          put('moros', morosX, h * (portraitPhone ? .75 : compactLandscapePhone ? .82 : .93), morosHeight, 0xff173f, 8, Math.floor(time * 8), true)
           const morosSprite = sprites.get('moros')?.sprite
           if (morosSprite) morosSprite.alpha = 1 - bossRetreat * .72
-          put('noni', w * .075, h * .91, actorHeight * .78, 0x45ecff, 10, Math.floor(time * 2.4))
+          put('noni', w * (portraitPhone ? .1 : compactLandscapePhone ? .08 : .075), h * (portraitPhone ? .76 : compactLandscapePhone ? .8 : .91), actorHeight * (portraitPhone ? .84 : compactLandscapePhone ? .8 : 1), null, 10, guideGestureFrame(act, time))
+          const guideSprite = sprites.get('noni')?.sprite
+          if (guideSprite) guideSprite.rotation = 0
           if (finale < 2.5) {
             const riftX = w * (.84 + bossRetreat * .16)
             const riftY = h * .48
@@ -480,7 +648,12 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
       host.addEventListener('pointermove', pointerMove)
       host.addEventListener('pointerleave', pointerLeave)
     }
-    setup().catch((error) => { if (!disposed) console.error('No se pudo iniciar la escena PixiJS:', error) })
+    setup().catch((error) => {
+      if (!disposed) {
+        console.error('No se pudo iniciar la escena PixiJS:', error)
+        liveRef.current.onReady?.()
+      }
+    })
     return () => {
       disposed = true
       resizeObserver?.disconnect()
@@ -489,7 +662,10 @@ export default function PixiCinematicStage({ mode = 'intro', scene = 0, elapsed 
       if (app) {
         if (initialized) {
           app.ticker.stop()
-          app.destroy(true, { children: true, texture: true, textureSource: true })
+          // The sprite processor caches canvases/frames across the landing and
+          // intro Pixi apps. Destroying those shared textures here leaves the
+          // next stage with invalid textures after the landing stage unmounts.
+          app.destroy(true, { children: true, texture: false, textureSource: false })
         }
       }
     }

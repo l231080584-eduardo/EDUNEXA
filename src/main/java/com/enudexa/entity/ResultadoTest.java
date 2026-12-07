@@ -48,6 +48,7 @@ public class ResultadoTest {
 
     @CreationTimestamp
     @Column(name = "fecha_evaluacion", nullable = false)
+    @Builder.Default
     private LocalDateTime fechaEvaluacion = LocalDateTime.now();
 
     @Column(columnDefinition = "NVARCHAR(MAX)")

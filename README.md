@@ -16,7 +16,13 @@ Desde la raíz del repositorio:
 cp .env.example .env
 ```
 
-Define una contraseña propia para `DB_PASSWORD` y arranca los servicios:
+Define valores propios para `DB_PASSWORD` y `APP_AUTH_SECRET`, agrega al menos una cuenta autorizada en `VINCULACION_ACCOUNTS`, y arranca los servicios. La contraseña de cada cuenta debe tener al menos 16 caracteres:
+
+```dotenv
+VINCULACION_ACCOUNTS=persona@institucion.edu:Una_Clave_Larga_Y_Unica
+```
+
+Para dar acceso a varias personas, agrega cada correo y contraseña, separados por comas. No uses comas dentro de las contraseñas. Mantén estos valores en el gestor de secretos del hosting; no los subas al repositorio.
 
 ```sh
 docker compose up --build
@@ -71,7 +77,9 @@ Inicia también el gateway Express (`cd backend && npm ci && npm run dev`) y la 
 | `BACKEND_PORT` | Puerto publicado para el gateway Express; por defecto `3000` |
 | `FRONTEND_HTTP_PORT` | Puerto HTTP de Nginx; por defecto `80` |
 | `FRONTEND_DEV_PORT` | Puerto alternativo de Nginx; por defecto `5173` |
-| `CORS_ORIGIN` | Orígenes permitidos separados por coma; acepta patrones como `*` si se configura expresamente |
+| `CORS_ORIGIN` | Lista exacta de orígenes web permitidos, separados por coma |
+| `APP_AUTH_SECRET` | Secreto aleatorio de al menos 32 bytes para firmar sesiones |
+| `VINCULACION_ACCOUNTS` | Cuentas individuales autorizadas en formato `correo:contraseña`, separadas por comas |
 | `EXTERNAL_API_URL` | Origen del catálogo de instituciones |
 | `INGESTION_SOLO_TECNM` | Limita la ingesta a instituciones TecNM cuando es `true` |
 | `INGESTION_ENABLED` | Activa la actualización del catálogo al arrancar; por defecto `true` |
@@ -99,6 +107,8 @@ Las rutas de negocio usan el prefijo `/api/v1`:
 |---|---|---|
 | `POST` | `/usuarios/registro` | Registra una cuenta |
 | `POST` | `/usuarios/login` | Valida credenciales |
+| `POST` | `/admin/login` | Inicia una sesión individual del módulo de vinculación |
+| `GET` | `/admin/estudiantes` | Lista contactos con consentimiento; requiere sesión de vinculación |
 | `POST` | `/test/evaluate` | Calcula y guarda la evaluación |
 | `POST` | `/test/arcade/evaluate?nickname=Ada` | Devuelve recomendación y narrativa de NONI |
 | `GET` | `/evaluaciones/compatibilidad` | Lista instituciones disponibles con coordenadas y dirección |
@@ -106,6 +116,8 @@ Las rutas de negocio usan el prefijo `/api/v1`:
 | `GET` | `/health` | Comprueba la conexión a la base de datos |
 
 Los errores usan JSON estructurado con `message`, `timestamp` y `status`; no incluyen trazas internas.
+
+El módulo de vinculación bloquea durante 15 minutos una cuenta después de cinco contraseñas incorrectas. Sus sesiones duran una hora y no se comparten con las sesiones de alumnos.
 
 ## Compilación
 

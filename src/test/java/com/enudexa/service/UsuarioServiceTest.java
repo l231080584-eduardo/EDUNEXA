@@ -57,7 +57,7 @@ class UsuarioServiceTest {
         });
 
         UsuarioResponse response = usuarioService.registrar(
-                new UsuarioRegistroRequest(" Estudiante ", "Estudiante@Example.com", "password-seguro")
+                new UsuarioRegistroRequest(" Estudiante ", "Estudiante@Example.com", "password-seguro", "5512345678", true, false)
         );
 
         assertEquals(id, response.id());
@@ -78,7 +78,7 @@ class UsuarioServiceTest {
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> usuarioService.registrar(
-                        new UsuarioRegistroRequest("Estudiante", "Estudiante@example.com", "password-seguro")
+                        new UsuarioRegistroRequest("Estudiante", "Estudiante@example.com", "password-seguro", "5512345678", true, false)
                 )
         );
 
@@ -142,7 +142,7 @@ class UsuarioServiceTest {
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> usuarioService.registrar(
-                        new UsuarioRegistroRequest("Estudiante", "estudiante@example.com", password)
+                        new UsuarioRegistroRequest("Estudiante", "estudiante@example.com", password, "5512345678", true, false)
                 )
         );
 

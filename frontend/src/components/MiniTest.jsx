@@ -1,10 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { questions, scaleLabels } from '../data/questions'
-import { VOCATIONAL_SCENARIOS } from '../data/vocationalScenarios'
 import { GEM_CATEGORIES } from '../data/careers'
-import { HERO_CLASSES } from './CharacterSelect'
 import { playClick, playCoin, playHover } from '../lib/audio'
 
 const CATEGORIES = ['tech', 'industry', 'construction', 'energy', 'business', 'life']
@@ -13,24 +11,27 @@ const NONI_MESSAGES = [
   '¡Vamos a conocernos un poco! Responde con confianza, no hay respuestas malas.',
   'Interesante... Noni está tomando nota de lo que te apasiona.',
   'Cada respuesta ayuda a Noni a entender mejor tu perfil.',
-  '¡Casi listo! Un par de preguntas más y armaremos tu perfil.',
   '¡Última pregunta! Noni ya tiene casi todo para sugerirte tu héroe ideal.',
 ]
 
 function calculateScores(answers) {
   const get = (id) => (answers[id] || 3) - 1
-  const intereses = (get('intereses-1') + get('intereses-2')) / 2 / 4
   const materias = get('materias') / 4
   const estiloVida = get('estilo-vida') / 4
-
-  return {
-    tech: intereses * 0.55 + materias * 0.45,
-    industry: materias * 0.5 + intereses * 0.3 + estiloVida * 0.2,
-    construction: estiloVida * 0.45 + materias * 0.35 + intereses * 0.2,
-    energy: materias * 0.5 + intereses * 0.35 + estiloVida * 0.15,
-    business: estiloVida * 0.45 + intereses * 0.3 + materias * 0.25,
-    life: intereses * 0.45 + materias * 0.3 + estiloVida * 0.25,
+  const pickedArea = answers['intereses-1']
+  const followUp = {
+    tech: materias * 0.55 + estiloVida * 0.45,
+    industry: materias * 0.58 + estiloVida * 0.42,
+    construction: materias * 0.48 + estiloVida * 0.52,
+    energy: materias * 0.62 + estiloVida * 0.38,
+    business: materias * 0.42 + estiloVida * 0.58,
+    life: materias * 0.5 + estiloVida * 0.5,
   }
+
+  return Object.fromEntries(CATEGORIES.map((category) => [
+    category,
+    (pickedArea === category ? 0.5 : 0) + followUp[category] * 0.5,
+  ]))
 }
 
 function getTopTwo(scores) {
@@ -45,29 +46,27 @@ function getSuggestedHero(scores) {
   return top || 'tech'
 }
 
-export default function MiniTest({ open, onComplete }) {
+export default function MiniTest({ open, onComplete, profile }) {
   const [current, setCurrent] = useState(0)
   const [answers, setAnswers] = useState({})
-  const [scenarioAnswers, setScenarioAnswers] = useState({})
   const [selectedAreas, setSelectedAreas] = useState([])
   const [results, setResults] = useState(null)
+  const advanceTimer = useRef(null)
+
+  useEffect(() => () => window.clearTimeout(advanceTimer.current), [])
 
   if (!open) return null
 
-  const isScenario = current >= questions.length
-  const scenarioIndex = current - questions.length
-  const scenario = isScenario ? VOCATIONAL_SCENARIOS[scenarioIndex] : null
-  const question = isScenario ? null : questions[current]
-  const total = questions.length + VOCATIONAL_SCENARIOS.length
+  const question = questions[current]
+  const total = questions.length
 
   function handleSelect(value) {
     playClick()
-    setAnswers((prev) => ({ ...prev, [question.id]: value }))
-  }
-
-  function handleScenarioSelect(category) {
-    playClick()
-    setScenarioAnswers((prev) => ({ ...prev, [scenario.id]: category }))
+    const nextAnswers = { ...answers, [question.id]: value }
+    setAnswers(nextAnswers)
+    if (question.type === 'choice') return
+    window.clearTimeout(advanceTimer.current)
+    advanceTimer.current = window.setTimeout(() => handleNext(nextAnswers), 320)
   }
 
   function toggleArea(category) {
@@ -78,29 +77,29 @@ export default function MiniTest({ open, onComplete }) {
     })
   }
 
-  function handleNext() {
+  function handleNext(answerSnapshot = answers) {
+    window.clearTimeout(advanceTimer.current)
     if (current < total - 1) {
       playCoin()
       setCurrent((prev) => prev + 1)
     } else {
-      const completedAnswers = { ...answers }
-      if (question) completedAnswers[question.id] = answers[question.id] || 3
+      const completedAnswers = { ...answerSnapshot }
+      if (question) completedAnswers[question.id] = answerSnapshot[question.id] || 3
       const surveyScores = calculateScores(completedAnswers)
-      const scenarioCounts = Object.fromEntries(CATEGORIES.map((category) => [category, 0]))
-      Object.values(scenarioAnswers).forEach((category) => { if (scenarioCounts[category] !== undefined) scenarioCounts[category] += 1 })
-      const scenarioScores = Object.fromEntries(CATEGORIES.map((category) => [category, Math.min(1, scenarioCounts[category] / 3)]))
-      // The reflective questions and concrete choices both contribute. The
-      // confirmation step below lets the student correct the resulting summary.
-      const scores = Object.fromEntries(CATEGORIES.map((category) => [category, surveyScores[category] * .6 + scenarioScores[category] * .4]))
+      // This is only a preliminary orientation. Scenario choices are collected
+      // in the arcade and contribute to the final profile after the game.
+      const scenarioScores = Object.fromEntries(CATEGORIES.map((category) => [category, 0]))
+      const scores = surveyScores
       const suggestedHero = getSuggestedHero(scores)
       const topTwo = getTopTwo(scores)
       setSelectedAreas(topTwo)
-      setResults({ scores, surveyScores, scenarioScores, scenarioAnswers, suggestedHero, topTwo, answers: completedAnswers })
+      setResults({ scores, surveyScores, scenarioScores, scenarioAnswers: {}, suggestedHero, topTwo, answers: completedAnswers })
       playCoin()
     }
   }
 
   function handleBack() {
+    window.clearTimeout(advanceTimer.current)
     if (current > 0) {
       playClick()
       setCurrent((prev) => prev - 1)
@@ -123,9 +122,10 @@ export default function MiniTest({ open, onComplete }) {
       <div className="minitest-crt" />
       <div className="minitest-card minitest-result-card">
         <div className="minitest-header">
-          <Sparkles size={20} />
-          <h2 id="minitest-result-title">Revisa tu brújula vocacional</h2>
-          <p>Combinamos tus respuestas con seis decisiones sobre actividades reales. ¿Las áreas que salieron sí te representan?</p>
+          <img className="minitest-guide-portrait" src="/assets/nino-hernandez.webp" alt="Nino Hernández, guía de EDUNEXA" />
+          <h2 id="minitest-result-title">Tu preorientación vocacional</h2>
+          <p>Este primer resultado es una guía breve basada en tus respuestas. Los casos que resolverás durante el juego ayudarán a afinar tu perfil.</p>
+          <p className="minitest-interest-note">Interés en TecNM Iztapalapa 1: <strong>{profile?.interesTecnm ? 'registrado en tu cuenta' : 'se consulta por separado'}</strong>. Este dato no cambia tus áreas sugeridas.</p>
         </div>
 
         <section className="minitest-area-confirm" aria-labelledby="minitest-area-confirm-title">
@@ -145,7 +145,7 @@ export default function MiniTest({ open, onComplete }) {
         </section>
 
         <div className="minitest-top-categories">
-          <h3>Señales de tus respuestas y situaciones</h3>
+          <h3>Señales de tus respuestas</h3>
           {results.topTwo.map((cat, index) => (
             <div key={cat} className="category-bar">
               <span className="category-label">{index + 1}. {GEM_CATEGORIES[cat]?.label || cat}</span>
@@ -177,13 +177,13 @@ export default function MiniTest({ open, onComplete }) {
     </motion.div></AnimatePresence>
   }
 
-  const selectedValue = isScenario ? scenarioAnswers[scenario.id] : answers[question.id]
+  const selectedValue = answers[question.id]
   const canNext = selectedValue !== undefined
-  const stepLabel = isScenario ? `Situación ${scenarioIndex + 1} de ${VOCATIONAL_SCENARIOS.length}` : `Pregunta ${current + 1} de ${questions.length}`
+  const stepLabel = `Pregunta ${current + 1} de ${questions.length}`
 
-  return <AnimatePresence><motion.div className={`minitest-overlay ${isScenario ? 'is-scenario' : ''}`} role="dialog" aria-modal="true" aria-labelledby="minitest-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+  return <AnimatePresence><motion.div className="minitest-overlay" role="dialog" aria-modal="true" aria-labelledby="minitest-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
     <div className="minitest-crt" />
-    <div className={`minitest-card ${isScenario ? 'is-scenario' : ''}`}>
+    <div className="minitest-card">
       <div className="minitest-progress">
         <span className="eyebrow">{stepLabel}</span>
         <div className="progress-track">
@@ -192,32 +192,36 @@ export default function MiniTest({ open, onComplete }) {
       </div>
 
       <div className="minitest-question">
-        <span className="eyebrow">{isScenario ? 'Decisión vocacional' : question.eyebrow}</span>
-        <h2 id="minitest-title">{isScenario ? scenario.title : question.title}</h2>
-        <p>{isScenario ? scenario.context : question.description}</p>
+        <span className="eyebrow">{question.eyebrow}</span>
+        <h2 id="minitest-title">{question.title}</h2>
+        <p>{question.description}</p>
       </div>
 
-      {isScenario ? <div className="minitest-scenario-options" role="radiogroup" aria-label={scenario.title}>
-        {scenario.options.map((option, index) => {
-          const selected = selectedValue === option.category
-          return <motion.button key={option.category} type="button" role="radio" aria-checked={selected} className={`minitest-scenario-option ${selected ? 'is-selected' : ''}`} style={{ '--area-color': GEM_CATEGORIES[option.category].color }} onMouseEnter={() => playHover()} onClick={() => handleScenarioSelect(option.category)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .05 }}>
-            <span className="scenario-area-label">{GEM_CATEGORIES[option.category].label}</span><span>{option.text}</span>
+      {question.type === 'choice' ? <div className="minitest-activity-options" role="radiogroup" aria-label={question.title}>
+        {question.options.map((option, index) => {
+          const isSelected = selectedValue === option.id
+          return <motion.button key={option.id} type="button" role="radio" aria-checked={isSelected} className={`minitest-activity-option ${isSelected ? 'is-selected' : ''}`} style={{ '--area-color': GEM_CATEGORIES[option.id].color, animationDelay: `${index * 0.06}s` }} onMouseEnter={() => playHover()} onClick={() => handleSelect(option.id)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
+            <span className="minitest-activity-check">{isSelected ? <Check size={15} /> : index + 1}</span>
+            <span>{option.label}</span>
           </motion.button>
         })}
-      </div> : <div className="minitest-scale" role="radiogroup" aria-label={question.title}>
-        {scaleLabels.map((label, index) => {
-          const value = index + 1
-          const isSelected = selectedValue === value
-          return <motion.button key={value} type="button" role="radio" aria-checked={isSelected} className={`scale-option ${isSelected ? 'is-selected' : ''}`} style={{ animationDelay: `${index * 0.06}s` }} onMouseEnter={() => playHover()} onClick={() => handleSelect(value)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
-            <span className="scale-value">{value}</span>
-            <span className="scale-label">{label}</span>
-          </motion.button>
-        })}
-      </div>}
+      </div> : <>
+        <p className="minitest-scale-hint">Marca cuánto se parece a ti: <strong>1 = Nada</strong> y <strong>5 = Muchísimo</strong>.</p>
+        <div className="minitest-scale" role="radiogroup" aria-label={question.title}>
+          {scaleLabels.map((label, index) => {
+            const value = index + 1
+            const isSelected = selectedValue === value
+            return <motion.button key={value} type="button" role="radio" aria-checked={isSelected} className={`scale-option ${isSelected ? 'is-selected' : ''}`} style={{ animationDelay: `${index * 0.06}s` }} onMouseEnter={() => playHover()} onClick={() => handleSelect(value)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
+              <span className="scale-value">{value}</span>
+              <span className="scale-label">{label}</span>
+            </motion.button>
+          })}
+        </div>
+      </>}
 
       <div className="minitest-non-message">
-        <Sparkles size={14} />
-        <span>{isScenario ? 'No elijas lo que suena mejor: marca la tarea que de verdad te gustaría probar.' : NONI_MESSAGES[current] || '¡Sigue así!'}</span>
+        <img className="minitest-inline-guide" src="/assets/nino-hernandez.webp" alt="" aria-hidden="true" />
+        <span>{NONI_MESSAGES[current] || '¡Sigue así!'}</span>
       </div>
 
       <div className="minitest-nav">
@@ -225,7 +229,7 @@ export default function MiniTest({ open, onComplete }) {
           <ArrowLeft size={15} /> Atrás
         </button>
         <button type="button" className="nav-next" onClick={handleNext} disabled={!canNext}>
-          {current < total - 1 ? 'Siguiente' : 'Revisar mi perfil'} <ArrowRight size={15} />
+          {current < total - 1 ? 'Siguiente' : 'Ver mi preorientación'} <ArrowRight size={15} />
         </button>
       </div>
     </div>

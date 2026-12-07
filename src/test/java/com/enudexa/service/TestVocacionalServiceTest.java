@@ -70,7 +70,7 @@ class TestVocacionalServiceTest {
                 carreraRepository, universidadRepository, new NoniAiService());
         EvaluacionArcadeResponseDTO resultado = service.procesarEvaluacionArcade(
                 new TestEvaluationRequest(UUID.randomUUID(), 0.95, 0.90, 0.80, 0.85,
-                        false, null, null, null),
+                        false, null, null, null, null),
                 "Ada");
 
         assertEquals("Ada", resultado.getNickname());
@@ -85,7 +85,7 @@ class TestVocacionalServiceTest {
     }
 
     @Test
-    void fallaConMensajeClaroSiNoHayUniversidadesParaRecomendar() {
+    void fallaConMensajeClaroSiNoHayCampusTecnmParaRecomendar() {
         Carrera carrera = Carrera.builder()
                 .id(UUID.randomUUID())
                 .nombre("Ingeniería en Sistemas Computacionales")
@@ -105,9 +105,9 @@ class TestVocacionalServiceTest {
         IllegalStateException exception = assertThrows(IllegalStateException.class,
                 () -> service.procesarEvaluacionArcade(
                         new TestEvaluationRequest(UUID.randomUUID(), 0.95, 0.90, 0.80, 0.85,
-                                false, null, null, null),
+                                false, null, null, null, null),
                         "Ada"));
 
-        assertEquals("No hay universidades disponibles para recomendar.", exception.getMessage());
+        assertEquals("No hay campus del TecNM disponibles para recomendar.", exception.getMessage());
     }
 }

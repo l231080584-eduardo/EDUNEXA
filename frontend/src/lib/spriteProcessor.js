@@ -19,6 +19,17 @@ function isExteriorWhite(data, pixel) {
 
 function removeConnectedWhite(data, width, height) {
   const count = width * height
+  // Most gameplay sheets already have transparent edges. Avoid allocating two
+  // full-frame buffers and walking every pixel when there is no white border
+  // to remove; mobile phones hit this path for almost every prepared frame.
+  let hasExteriorWhite = false
+  for (let x = 0; x < width && !hasExteriorWhite; x += 1) {
+    hasExteriorWhite = isExteriorWhite(data, x) || isExteriorWhite(data, (height - 1) * width + x)
+  }
+  for (let y = 1; y < height - 1 && !hasExteriorWhite; y += 1) {
+    hasExteriorWhite = isExteriorWhite(data, y * width) || isExteriorWhite(data, y * width + width - 1)
+  }
+  if (!hasExteriorWhite) return
   const visited = new Uint8Array(count)
   const queue = new Int32Array(count)
   let head = 0
@@ -43,6 +54,13 @@ function removeConnectedWhite(data, width, height) {
     if (x + 1 < width) enqueue(pixel + 1)
     if (y > 0) enqueue(pixel - width)
     if (y + 1 < height) enqueue(pixel + width)
+  }
+}
+
+function clearLowAlpha(data, threshold = 0) {
+  if (!threshold) return
+  for (let offset = 3; offset < data.length; offset += 4) {
+    if (data[offset] < threshold) data[offset] = 0
   }
 }
 
@@ -114,12 +132,17 @@ export function prepareArcadeSprite(src) {
 }
 
 /** Loads a horizontal frame strip and normalizes every transparent frame to one baseline. */
-export function prepareArcadeSpriteStrip(src, frameCount = 8) {
-  const key = `${src}#${frameCount}`
+export function prepareArcadeSpriteStrip(src, frameCount = 8, options = {}) {
+  const normalizeHeightFrames = options.normalizeHeightFrames || null
+  const alphaThreshold = Math.max(0, Number(options.alphaThreshold) || 0)
+  const columns = options.columns || frameCount
+  const rows = options.rows || 1
+  const key = `${src}#${frameCount}#${columns}x${rows}#${normalizeHeightFrames?.join(',') || 'natural'}#alpha${alphaThreshold}`
   if (!spriteStripCache.has(key)) {
     spriteStripCache.set(key, (async () => {
       const image = await loadImage(src)
-      const cellWidth = image.naturalWidth / frameCount
+      const cellWidth = image.naturalWidth / columns
+      const cellHeight = image.naturalHeight / rows
       const source = document.createElement('canvas')
       source.width = image.naturalWidth
       source.height = image.naturalHeight
@@ -130,24 +153,39 @@ export function prepareArcadeSpriteStrip(src, frameCount = 8) {
       let maxWidth = 1
       let maxHeight = 1
       for (let index = 0; index < frameCount; index += 1) {
-        const left = Math.floor(index * cellWidth)
-        const right = Math.floor((index + 1) * cellWidth)
+        const column = index % columns
+        const row = Math.floor(index / columns)
+        const left = Math.floor(column * cellWidth)
+        const right = Math.floor((column + 1) * cellWidth)
+        const top = Math.floor(row * cellHeight)
+        const bottom = Math.floor((row + 1) * cellHeight)
         const frameWidth = right - left
-        const framePixels = new Uint8ClampedArray(frameWidth * source.height * 4)
-        for (let y = 0; y < source.height; y += 1) {
-          const start = (y * source.width + left) * 4
+        const frameHeight = bottom - top
+        const framePixels = new Uint8ClampedArray(frameWidth * frameHeight * 4)
+        for (let y = 0; y < frameHeight; y += 1) {
+          const start = ((top + y) * source.width + left) * 4
           framePixels.set(sourcePixels.subarray(start, start + frameWidth * 4), y * frameWidth * 4)
         }
-        removeConnectedWhite(framePixels, frameWidth, source.height)
-        const bounds = findOpaqueBounds(framePixels, frameWidth, source.height)
+        removeConnectedWhite(framePixels, frameWidth, frameHeight)
+        clearLowAlpha(framePixels, alphaThreshold)
+        const bounds = findOpaqueBounds(framePixels, frameWidth, frameHeight)
         boundsPerFrame.push({ left, bounds, pixels: framePixels, frameWidth })
         maxWidth = Math.max(maxWidth, bounds.width)
         maxHeight = Math.max(maxHeight, bounds.height)
       }
+      const scaleFrames = normalizeHeightFrames?.length
+        ? normalizeHeightFrames.map((index) => boundsPerFrame[index]).filter(Boolean)
+        : boundsPerFrame
+      const normalizedHeight = normalizeHeightFrames?.length
+        ? Math.max(...scaleFrames.map(({ bounds }) => bounds.height))
+        : maxHeight
+      const normalizedWidth = normalizeHeightFrames?.length
+        ? Math.max(...boundsPerFrame.map(({ bounds }) => Math.ceil(bounds.width * normalizedHeight / bounds.height)))
+        : maxWidth
       const frames = boundsPerFrame.map(({ bounds, pixels, frameWidth }) => {
         const frame = document.createElement('canvas')
-        frame.width = maxWidth
-        frame.height = maxHeight
+        frame.width = normalizedWidth
+        frame.height = normalizedHeight
         const frameContext = frame.getContext('2d')
         const framePixels = new Uint8ClampedArray(bounds.width * bounds.height * 4)
         for (let y = 0; y < bounds.height; y += 1) {
@@ -158,10 +196,13 @@ export function prepareArcadeSpriteStrip(src, frameCount = 8) {
         croppedFrame.width = bounds.width
         croppedFrame.height = bounds.height
         croppedFrame.getContext('2d').putImageData(new ImageData(framePixels, bounds.width, bounds.height), 0, 0)
-        frameContext.drawImage(croppedFrame, Math.floor((maxWidth - bounds.width) / 2), maxHeight - bounds.height)
+        const scale = normalizeHeightFrames?.length ? normalizedHeight / bounds.height : 1
+        const drawWidth = Math.round(bounds.width * scale)
+        const drawHeight = Math.round(bounds.height * scale)
+        frameContext.drawImage(croppedFrame, Math.floor((normalizedWidth - drawWidth) / 2), normalizedHeight - drawHeight, drawWidth, drawHeight)
         return frame
       })
-      return { frames, frameCount, frameWidth: maxWidth, frameHeight: maxHeight }
+      return { frames, frameCount, frameWidth: normalizedWidth, frameHeight: normalizedHeight, columns, rows }
     })())
   }
   return spriteStripCache.get(key)

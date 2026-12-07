@@ -6,6 +6,7 @@ import com.enudexa.dto.response.ApiResponse;
 import com.enudexa.entity.Universidad;
 import com.enudexa.repository.UniversidadRepository;
 import com.enudexa.repository.CarreraRepository;
+import com.enudexa.service.RegionalSchoolCatalog;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,8 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Comparator;
 import java.util.List;
-import java.text.Normalizer;
-import java.util.Locale;
 
 @RestController
 @RequestMapping("/evaluaciones")
@@ -26,6 +25,7 @@ public class EvaluacionController {
 
     private final UniversidadRepository universidadRepository;
     private final CarreraRepository carreraRepository;
+    private final RegionalSchoolCatalog regionalCatalog;
 
     @GetMapping("/carreras")
     public ResponseEntity<ApiResponse<List<CareerCatalogResponse>>> obtenerCatalogoCarreras() {
@@ -52,7 +52,7 @@ public class EvaluacionController {
     @GetMapping("/compatibilidad")
     public ResponseEntity<ApiResponse<List<UniversidadCompatibilidadResponse>>> obtenerCompatibilidad() {
         List<UniversidadCompatibilidadResponse> respuesta = universidadRepository.findAll().stream()
-                .filter(this::esTecnmCampus)
+                .filter(regionalCatalog::includes)
                 .map(this::crearResultado)
                 .sorted(Comparator.comparingDouble(UniversidadCompatibilidadResponse::matchScorePercentage)
                         .reversed()
@@ -61,21 +61,6 @@ public class EvaluacionController {
                 .toList();
 
         return ResponseEntity.ok(ApiResponse.success(respuesta, "Compatibilidad obtenida correctamente"));
-    }
-
-    private boolean esTecnmCampus(Universidad universidad) {
-        String nombre = normalizar(universidad.getNombre());
-        return universidad.isEsTecnmIztapalapa1()
-                || nombre.contains("TECNM")
-                || nombre.contains("TECNOLOGICO NACIONAL DE MEXICO")
-                || nombre.contains("INSTITUTO TECNOLOGICO");
-    }
-
-    private String normalizar(String valor) {
-        if (valor == null) return "";
-        return Normalizer.normalize(valor, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toUpperCase(Locale.ROOT);
     }
 
     private UniversidadCompatibilidadResponse crearResultado(Universidad universidad) {

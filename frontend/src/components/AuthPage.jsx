@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CheckCircle2, Lock, UserRound, X } from 'lucide-react'
 import { playClick } from '../lib/audio'
-import { getApiError, loginUser, registerUser } from '../lib/api'
+import { AUTH_TOKEN_KEY, getApiError, loginUser, registerUser } from '../lib/api'
 
 function createFolio() {
   if (globalThis.crypto?.randomUUID) return `EDU-${globalThis.crypto.randomUUID()}`
@@ -28,6 +28,11 @@ export default function AuthPage({ profile, onSave, onClose }) {
   const [consentimientoContacto, setConsentimientoContacto] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  function updateField(setter, value) {
+    setError('')
+    setter(value)
+  }
 
   function validate() {
     setError('')
@@ -75,6 +80,8 @@ export default function AuthPage({ profile, onSave, onClose }) {
       } else {
         response = await loginUser({ email: email.trim(), password })
       }
+      if (!response?.token) throw new Error('El servidor no inició una sesión segura. Reinicia la API y vuelve a intentarlo.')
+      sessionStorage.setItem(AUTH_TOKEN_KEY, response.token)
       const first = (response.nombre || '').trim().split(/\s+/)[0]
       const folio = mode === 'register' ? createFolio() : (profile?.folio || createFolio())
       const usuario = {
@@ -88,30 +95,13 @@ export default function AuthPage({ profile, onSave, onClose }) {
         consentimientoContacto: response.consentimientoContacto || false,
         folio,
       }
-      onSave(usuario)
+      onSave(usuario, mode === 'register')
     } catch (err) {
       const message = getApiError(err) || err?.message || 'No se pudo completar la operación.'
       setError(message)
     } finally {
       setSaving(false)
     }
-  }
-
-  function continueAsLocalGuest() {
-    playClick()
-    const guestId = `local-${globalThis.crypto?.randomUUID?.() || Date.now().toString(36)}`
-    onSave({
-      id: guestId,
-      nombre: 'Aspirante invitado',
-      nickname: 'Aspirante',
-      email: '',
-      telefono: '',
-      escuela: '',
-      interesTecnm: false,
-      consentimientoContacto: false,
-      folio: `EDU-LOCAL-${Date.now().toString(36).toUpperCase()}`,
-      localDemo: true,
-    })
   }
 
   return (
@@ -136,6 +126,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
           <button
             type="button"
             className={`auth-tab ${mode === 'register' ? 'is-active' : ''}`}
+            disabled={saving}
             onClick={() => { playClick(); setMode('register'); setError('') }}
           >
             Crear cuenta
@@ -143,14 +134,12 @@ export default function AuthPage({ profile, onSave, onClose }) {
           <button
             type="button"
             className={`auth-tab ${mode === 'login' ? 'is-active' : ''}`}
+            disabled={saving}
             onClick={() => { playClick(); setMode('login'); setError('') }}
           >
             Iniciar sesión
           </button>
         </div>
-        <button className="local-demo-button" type="button" onClick={continueAsLocalGuest} disabled={saving}>
-          Probar localmente como invitado · sin servidor
-        </button>
         <form onSubmit={handleSubmit}>
           {mode === 'register' && (
             <>
@@ -161,7 +150,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
                 autoComplete="name"
                 maxLength={255}
                 value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
+                onChange={(e) => updateField(setNombre, e.target.value)}
                 required
               />
             </>
@@ -173,7 +162,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
             autoComplete="email"
             maxLength={255}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => updateField(setEmail, e.target.value)}
             required
           />
           <label htmlFor="auth-password">Contraseña</label>
@@ -183,7 +172,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             minLength={8}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => updateField(setPassword, e.target.value)}
             placeholder="Mínimo 8 caracteres"
             required
           />
@@ -196,7 +185,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
                 autoComplete="tel"
                 maxLength={20}
                 value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
+                onChange={(e) => updateField(setWhatsapp, e.target.value)}
                 placeholder="10 a 20 dígitos"
                 required
               />
@@ -207,7 +196,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
                 autoComplete="organization"
                 maxLength={255}
                 value={escuela}
-                onChange={(e) => setEscuela(e.target.value)}
+                onChange={(e) => updateField(setEscuela, e.target.value)}
                 placeholder="Bachillerato / Prepa"
               />
               <label className="admission-interest">
@@ -215,7 +204,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
                   type="checkbox"
                   checked={interesTecnm}
                   required
-                  onChange={(e) => { playClick(); setInteresTecnm(e.target.checked) }}
+                  onChange={(e) => { playClick(); updateField(setInteresTecnm, e.target.checked) }}
                 />
                 Me interesa el TecNM Plantel Iztapalapa 1
               </label>
@@ -223,7 +212,7 @@ export default function AuthPage({ profile, onSave, onClose }) {
                 <input
                   type="checkbox"
                   checked={consentimientoContacto}
-                  onChange={(e) => { playClick(); setConsentimientoContacto(e.target.checked) }}
+                  onChange={(e) => { playClick(); updateField(setConsentimientoContacto, e.target.checked) }}
                 />
                 Acepto que el TecNM Iztapalapa me contacte con información sobre sus carreras.
               </label>

@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.Objects;
 
 @Service
 public class EvaluacionService {
@@ -22,12 +23,14 @@ public class EvaluacionService {
 
     private final ResultadoTestRepository resultadoTestRepository;
     private final UsuarioRepository usuarioRepository;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
     public EvaluacionService(ResultadoTestRepository resultadoTestRepository,
-                             UsuarioRepository usuarioRepository) {
+                             UsuarioRepository usuarioRepository,
+                             ObjectMapper objectMapper) {
         this.resultadoTestRepository = resultadoTestRepository;
         this.usuarioRepository = usuarioRepository;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
@@ -36,7 +39,7 @@ public class EvaluacionService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No existe el usuario con id " + request.usuarioId()));
 
-        boolean esIztapalapa1 = Boolean.TRUE.equals(request.esTecnmIztapalapa1());
+        boolean esIztapalapa1 = Boolean.TRUE.equals(usuario.getInteresTecnm());
         double score = normalizar(request.intereses()) * 0.35
                 + normalizar(request.materias()) * 0.35
                 + normalizar(request.estiloVida()) * 0.15
@@ -73,9 +76,7 @@ public class EvaluacionService {
 
     @Transactional(readOnly = true)
     public List<ResultadoTest> obtenerResultados(UUID usuarioId) {
-        return usuarioId == null
-                ? resultadoTestRepository.findAll()
-                : resultadoTestRepository.findByUsuarioId(usuarioId);
+        return resultadoTestRepository.findByUsuarioId(Objects.requireNonNull(usuarioId, "usuarioId"));
     }
 
     private double normalizar(Double valor) {

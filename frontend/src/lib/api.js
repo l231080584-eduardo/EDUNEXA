@@ -1,9 +1,34 @@
 import axios from 'axios'
 
+export const AUTH_TOKEN_KEY = 'edunexa-access-token'
+export const ADMIN_TOKEN_KEY = 'edunexa-vinculacion-token'
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   timeout: 12000,
   headers: { 'Content-Type': 'application/json' },
+})
+
+api.interceptors.request.use((config) => {
+  try {
+    const token = sessionStorage.getItem(AUTH_TOKEN_KEY)
+    if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`
+  } catch { /* Session storage may be unavailable in restricted browsers. */ }
+  return config
+})
+
+api.interceptors.response.use((response) => response, (error) => {
+  const requestAuthorization = error.config?.headers?.get?.('Authorization') || error.config?.headers?.Authorization
+  let isCurrentSession = false
+  try {
+    const activeToken = sessionStorage.getItem(AUTH_TOKEN_KEY)
+    isCurrentSession = Boolean(activeToken && requestAuthorization === `Bearer ${activeToken}`)
+  } catch { /* Session storage may be unavailable in restricted browsers. */ }
+  if (error.response?.status === 401 && isCurrentSession && !error.config?.url?.startsWith('/admin/')) {
+    try { sessionStorage.removeItem(AUTH_TOKEN_KEY) } catch { /* Best-effort cleanup. */ }
+    window.dispatchEvent(new Event('edunexa:session-expired'))
+  }
+  return Promise.reject(error)
 })
 
 function unwrap(response) {
@@ -30,13 +55,21 @@ export async function getCompatibleUniversities() {
   return unwrap(await api.get('/evaluaciones/compatibilidad'))
 }
 
+export async function getRegionalSchoolsStatus() {
+  return unwrap(await api.get('/universidades/catalogo/estado'))
+}
+
 export async function getCareerCatalog() {
   return unwrap(await api.get('/evaluaciones/carreras'))
 }
 
-export async function getAdminEstudiantes(adminPassword) {
+export async function loginVinculacion(credentials) {
+  return unwrap(await api.post('/admin/login', credentials))
+}
+
+export async function getAdminEstudiantes(adminToken) {
   return unwrap(await api.get('/admin/estudiantes', {
-    headers: { 'X-Admin-Password': adminPassword },
+    headers: { Authorization: `Bearer ${adminToken}` },
   }))
 }
 
@@ -45,6 +78,12 @@ export function getApiError(error) {
     return 'La conexión tardó demasiado. Inténtalo de nuevo.'
   }
   if (!error.response) {
+    // Do not label client-side errors (for example a missing session token)
+    // as network failures. Axios uses "Network Error" for actual no-response
+    // failures, while ordinary Error instances carry a useful message.
+    if (error.message && error.message !== 'Network Error' && error.code !== 'ERR_NETWORK') {
+      return error.message
+    }
     return 'No fue posible conectar con la API de EDUNEXA. Comprueba que el backend esté activo y que la dirección de la API sea accesible.'
   }
 

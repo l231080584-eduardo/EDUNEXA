@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation, Routes, Route, Navigate } from 'react-router-dom'
 import CharacterSelect, { HERO_CLASSES } from './components/CharacterSelect'
 import MiniTest from './components/MiniTest'
@@ -12,7 +12,7 @@ import NoniWidget from './components/NoniWidget'
 import ResultsDashboard from './components/ResultsDashboard'
 import { CAREER_CATALOG, GEM_CATEGORIES, recommendCareers } from './data/careers'
 import { createReport } from './data/questions'
-import { evaluateArcadeNoni, evaluateTest, getCareerCatalog } from './lib/api'
+import { AUTH_TOKEN_KEY, evaluateArcadeNoni, evaluateTest, getCareerCatalog } from './lib/api'
 import { playArcadeCallout, playClick, stopMusic } from './lib/audio'
 import { stopArcadeMusic } from './lib/arcadeAudio'
 
@@ -21,29 +21,43 @@ const ACCESSIBILITY_KEY = 'edunexa-accessibility'
 const RECORD_STORAGE_KEY = 'edunexa-game-record'
 const MINITEST_STORAGE_KEY = 'edunexa-mini-test'
 const HERO_STORAGE_KEY = 'edunexa-hero'
+const SERVER_USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function isAuthenticatedProfile(profile) {
+  try {
+    return Boolean(typeof profile?.id === 'string' && SERVER_USER_ID.test(profile.id) && sessionStorage.getItem(AUTH_TOKEN_KEY))
+  } catch { return false }
+}
 
 function loadStoredValue(key, fallback) {
   try { const value = localStorage.getItem(key); return value ? { ...(fallback || {}), ...JSON.parse(value) } : fallback } catch { return fallback }
 }
 
+function loadSessionValue(key, fallback) {
+  try { const value = sessionStorage.getItem(key); return value ? { ...(fallback || {}), ...JSON.parse(value) } : fallback } catch { return fallback }
+}
+
 function ProtectedSession({ children, profile }) {
-  const hasProfile = Boolean(profile?.id)
-  if (!hasProfile) return <Navigate to="/login" replace />
+  const location = useLocation()
+  const hasProfile = isAuthenticatedProfile(profile)
+  if (!hasProfile) return <Navigate to="/login" replace state={{ from: location }} />
   return children
 }
 
 function ProtectedMiniTest({ children, profile, miniTest }) {
-  const hasProfile = Boolean(profile?.id)
-  if (!hasProfile) return <Navigate to="/login" replace />
+  const location = useLocation()
+  const hasProfile = isAuthenticatedProfile(profile)
+  if (!hasProfile) return <Navigate to="/login" replace state={{ from: location }} />
   const hasMiniTest = Boolean(miniTest)
   if (!hasMiniTest) return <Navigate to="/mini-test" replace />
   return children
 }
 
 function ProtectedResults({ children, profile, result }) {
-  const hasProfile = Boolean(profile?.id)
-  if (!hasProfile) return <Navigate to="/login" replace />
-  const hasRecord = Boolean(result) || Boolean(loadStoredValue(RECORD_STORAGE_KEY, null)?.result)
+  const location = useLocation()
+  const hasProfile = isAuthenticatedProfile(profile)
+  if (!hasProfile) return <Navigate to="/login" replace state={{ from: location }} />
+  const hasRecord = Boolean(result) || Boolean(loadSessionValue(RECORD_STORAGE_KEY, null)?.result)
   if (!hasRecord) return <Navigate to="/" replace />
   return children
 }
@@ -57,8 +71,12 @@ function MissionLaunch({ hero, profile, onGameComplete, onExit, onSelectHero, su
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [profile, setProfile] = useState(() => loadStoredValue(STORAGE_KEY, null))
-  const [record, setRecord] = useState(() => loadStoredValue(RECORD_STORAGE_KEY, null))
+  const sessionReturnPathRef = useRef(null)
+  const [profile, setProfile] = useState(() => {
+    const saved = loadSessionValue(STORAGE_KEY, null)
+    return isAuthenticatedProfile(saved) ? saved : null
+  })
+  const [record, setRecord] = useState(() => loadSessionValue(RECORD_STORAGE_KEY, null))
   const [settings, setSettings] = useState(() => loadStoredValue(ACCESSIBILITY_KEY, { fontScale: 0, highContrast: false, subtitles: true }))
   const [hero, setHero] = useState(() => {
     try {
@@ -70,23 +88,27 @@ export default function App() {
     } catch { /* Hero persistence is best effort. */ }
     return null
   })
-  const [miniTest, setMiniTest] = useState(() => loadStoredValue(MINITEST_STORAGE_KEY, null))
+  const [miniTest, setMiniTest] = useState(() => loadSessionValue(MINITEST_STORAGE_KEY, null))
   const [suggestedHeroId, setSuggestedHeroId] = useState(null)
-  const [result, setResult] = useState(() => loadStoredValue(RECORD_STORAGE_KEY, null)?.result || null)
-  const [report, setReport] = useState(() => loadStoredValue(RECORD_STORAGE_KEY, null)?.report || '')
-  const [careers, setCareers] = useState(() => loadStoredValue(RECORD_STORAGE_KEY, null)?.careers || [])
+  const [result, setResult] = useState(() => loadSessionValue(RECORD_STORAGE_KEY, null)?.result || null)
+  const [report, setReport] = useState(() => loadSessionValue(RECORD_STORAGE_KEY, null)?.report || '')
+  const [careers, setCareers] = useState(() => loadSessionValue(RECORD_STORAGE_KEY, null)?.careers || [])
   const [careerCatalog, setCareerCatalog] = useState(CAREER_CATALOG)
-  const [metrics, setMetrics] = useState(() => loadStoredValue(RECORD_STORAGE_KEY, null)?.metrics || { intereses: 0, materias: 0, estiloVida: 0, geolocalizacion: 0 })
+  const [metrics, setMetrics] = useState(() => loadSessionValue(RECORD_STORAGE_KEY, null)?.metrics || { intereses: 0, materias: 0, estiloVida: 0, geolocalizacion: 0 })
   const [noniMessage, setNoniMessage] = useState(null)
   const [noniBackend, setNoniBackend] = useState(null)
+
+  useEffect(() => {
+    if (sessionReturnPathRef.current === location.pathname) sessionReturnPathRef.current = null
+  }, [location.pathname])
 
   useEffect(() => {
     document.documentElement.dataset.contrast = settings.highContrast ? 'high' : 'normal'; document.documentElement.dataset.fontScale = String(settings.fontScale)
     try { localStorage.setItem(ACCESSIBILITY_KEY, JSON.stringify(settings)) } catch { /* Preferences are optional. */ }
   }, [settings])
-  useEffect(() => { try { if (profile?.id) localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); else localStorage.removeItem(STORAGE_KEY) } catch { /* The mission remains playable without browser storage. */ } }, [profile])
-  useEffect(() => { try { if (record) localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(record)) } catch { /* Local record storage is best effort. */ } }, [record])
-  useEffect(() => { try { if (miniTest) localStorage.setItem(MINITEST_STORAGE_KEY, JSON.stringify(miniTest)); else localStorage.removeItem(MINITEST_STORAGE_KEY) } catch { /* Mini-test storage is best effort. */ } }, [miniTest])
+  useEffect(() => { try { if (profile?.id) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); else sessionStorage.removeItem(STORAGE_KEY) } catch { /* Session storage is optional. */ } }, [profile])
+  useEffect(() => { try { if (record) sessionStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(record)) } catch { /* Session record storage is best effort. */ } }, [record])
+  useEffect(() => { try { if (miniTest) sessionStorage.setItem(MINITEST_STORAGE_KEY, JSON.stringify(miniTest)); else sessionStorage.removeItem(MINITEST_STORAGE_KEY) } catch { /* Mini-test storage is best effort. */ } }, [miniTest])
   useEffect(() => {
     // In local demos the Spring API may not be running; the bundled catalog is complete.
     if (import.meta.env.DEV) {
@@ -100,6 +122,27 @@ export default function App() {
       try { const cached = JSON.parse(localStorage.getItem('edunexa-career-cache') || '[]'); if (Array.isArray(cached) && cached.length) setCareerCatalog(cached) } catch { /* The bundled catalog remains available. */ }
     })
   }, [])
+  useEffect(() => {
+    const expireSession = () => {
+      const from = location.pathname === '/login'
+        ? location.state?.from
+        : sessionReturnPathRef.current
+          ? { pathname: sessionReturnPathRef.current }
+          : { pathname: location.pathname, search: location.search, hash: location.hash }
+      setProfile(null)
+      navigate('/login', { replace: true, state: from ? { from } : undefined })
+    }
+    window.addEventListener('edunexa:session-expired', expireSession)
+    return () => window.removeEventListener('edunexa:session-expired', expireSession)
+  }, [navigate, location])
+  useEffect(() => {
+    // Remove PII written by older builds before it was moved to tab-scoped storage.
+    try {
+      localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(RECORD_STORAGE_KEY)
+      localStorage.removeItem(MINITEST_STORAGE_KEY)
+    } catch { /* Legacy cleanup is best effort. */ }
+  }, [])
 
   function handleMiniTestComplete(miniTestResults, heroId) {
     setMiniTest(miniTestResults)
@@ -110,18 +153,25 @@ export default function App() {
   }
 
   function handleGameComplete(gameStats = {}) {
+    // Late optional API responses can expire the session before React commits
+    // the results route. Preserve the post-game destination across that race.
+    sessionReturnPathRef.current = '/resultados'
     const categoryCounts = gameStats?.gemCounts && typeof gameStats.gemCounts === 'object' ? gameStats.gemCounts : {}
     const totalXp = Math.max(0, Number(gameStats?.totalXp) || 0)
     const chosenHero = gameStats?.hero || hero?.id || 'tech'
+    const gameScenarioAnswers = gameStats?.scenarioAnswers && typeof gameStats.scenarioAnswers === 'object' ? gameStats.scenarioAnswers : {}
+    const gameScenarioScores = gameStats?.scenarioScores && typeof gameStats.scenarioScores === 'object' ? gameStats.scenarioScores : {}
+    const hasGameScenarios = Object.keys(gameScenarioAnswers).length > 0
     const answerValue = (id) => Math.max(0, Math.min(1, ((Number(miniTest?.answers?.[id]) || 3) - 1) / 4))
     const miniScores = miniTest?.scores || {}
-    // Shooting a collectible is a gameplay action, not reliable evidence of
-    // vocational interest. Only explicit answers and the chosen career hero score.
-    const weights = { miniTest: 0.75, hero: 0.25, gameplay: 0 }
+    // Case answers are explicit choices; combat accuracy and reflexes never
+    // influence the profile. Include the in-game cases only when answered.
+    const weights = hasGameScenarios ? { miniTest: 0.65, scenarios: 0.2, hero: 0.15, gameplay: 0 } : { miniTest: 0.75, hero: 0.25, gameplay: 0 }
     const familyScores = Object.fromEntries(Object.keys(GEM_CATEGORIES).map((family) => {
       const miniScore = Math.max(0, Math.min(1, Number(miniScores[family]) || 0))
+      const scenarioScore = Math.max(0, Math.min(1, Number(gameScenarioScores[family]) || 0))
       const selectedScore = chosenHero === family ? 1 : 0
-      return [family, weights.miniTest * miniScore + weights.hero * selectedScore]
+      return [family, weights.miniTest * miniScore + (weights.scenarios || 0) * scenarioScore + weights.hero * selectedScore]
     }))
     const finalMetrics = {
       intereses: (familyScores.tech + familyScores.life) / 2,
@@ -138,13 +188,13 @@ export default function App() {
     const careerNames = recommendedCareers.map((career) => career.name)
     const generatedReport = createReport(finalMetrics, careerNames, interestedTecnm)
     const matchScore = Math.max(...Object.values(familyScores))
-    const finalResult = { matchScore, familyScores, weights: finalMetrics.weights, won: gameStats?.won !== false, resultadoId: `ARCADE-${globalThis.crypto?.randomUUID?.() || Date.now().toString(36)}`, xp: totalXp, score: Math.max(0, Number(gameStats?.score) || 0), gemCounts: categoryCounts, gemEffectiveness: gameStats?.gemEffectiveness || {}, hero: chosenHero, miniTest: miniTest || null }
+    const finalResult = { matchScore, familyScores, weights: finalMetrics.weights, won: gameStats?.won !== false, resultadoId: `ARCADE-${globalThis.crypto?.randomUUID?.() || Date.now().toString(36)}`, xp: totalXp, score: Math.max(0, Number(gameStats?.score) || 0), gemCounts: categoryCounts, gemEffectiveness: gameStats?.gemEffectiveness || {}, gameScenarioAnswers, gameScenarioScores, hero: chosenHero, miniTest: miniTest || null }
     const playerId = profile?.id || `guest-${globalThis.crypto?.randomUUID?.() || Date.now().toString(36)}`
     const completedRecord = { playerId, heroClass: finalResult.hero, finalScore: finalResult.score, recommendedUniversities: [], selectedUniversity: null, studentLocation: null, result: finalResult, report: generatedReport, careers: recommendedCareers, metrics: finalMetrics, miniTest: miniTest || null, savedAt: new Date().toISOString() }
     setMetrics(finalMetrics); setReport(generatedReport); setCareers(recommendedCareers); setResult(finalResult); setRecord(completedRecord)
     setNoniBackend(null)
     if (profile?.id) {
-      const payload = { usuarioId: profile.id, intereses: finalMetrics.intereses, materias: finalMetrics.materias, estiloVida: finalMetrics.estiloVida, geolocalizacion: finalMetrics.geolocalizacion, esTecnmIztapalapa1: interestedTecnm, vectorRespuestas: JSON.stringify({ familyScores, surveyAnswers: miniTest?.answers || {}, scenarioScores: miniTest?.scenarioScores || {}, scenarioAnswers: miniTest?.scenarioAnswers || {}, confirmedTopTwo: miniTest?.confirmedTopTwo || [], hero: chosenHero }), topCarrerasJson: JSON.stringify(careerNames), reporteIa: generatedReport }
+      const payload = { usuarioId: profile.id, intereses: finalMetrics.intereses, materias: finalMetrics.materias, estiloVida: finalMetrics.estiloVida, geolocalizacion: finalMetrics.geolocalizacion, esTecnmIztapalapa1: interestedTecnm, vectorRespuestas: JSON.stringify({ familyScores, surveyAnswers: miniTest?.answers || {}, scenarioScores: miniTest?.scenarioScores || {}, scenarioAnswers: miniTest?.scenarioAnswers || {}, gameScenarioScores, gameScenarioAnswers, confirmedTopTwo: miniTest?.confirmedTopTwo || [], hero: chosenHero }), topCarrerasJson: JSON.stringify(careerNames), reporteIa: generatedReport }
       // Call evaluateArcadeNoni first, then evaluateTest with the university from NONI
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
       if (uuidRegex.test(profile.id)) {
@@ -166,9 +216,37 @@ export default function App() {
     navigate('/resultados', { replace: true })
   }
 
-  function handleProfileSave(usuario) {
+  function handleProfileSave(usuario, isNewRegistration = false, returnTo = null) {
     setProfile(usuario)
-    if (miniTest) {
+    const returnPath = typeof returnTo === 'string' ? returnTo : returnTo?.pathname
+    const savedRecord = record || loadSessionValue(RECORD_STORAGE_KEY, null)
+    if (isNewRegistration) {
+      // A previous account may have left its mini-test in this browser.
+      // A fresh account must always complete its own profile first.
+      setMiniTest(null)
+      setHero(null)
+      setRecord(null)
+      setResult(null)
+      setReport('')
+      setCareers([])
+      try {
+        sessionStorage.removeItem(MINITEST_STORAGE_KEY)
+        localStorage.removeItem(HERO_STORAGE_KEY)
+        sessionStorage.removeItem(RECORD_STORAGE_KEY)
+      } catch { /* New-account cleanup is best effort. */ }
+      navigate('/mini-test', { replace: true })
+    } else if (returnPath === '/resultados' && (result || savedRecord?.result)) {
+      if (savedRecord) {
+        setRecord({ ...savedRecord, playerId: usuario.id })
+        if (!result && savedRecord.result) setResult(savedRecord.result)
+        if (!report && savedRecord.report) setReport(savedRecord.report)
+        if (!careers.length && savedRecord.careers) setCareers(savedRecord.careers)
+        if (savedRecord.metrics) setMetrics(savedRecord.metrics)
+      }
+      navigate('/resultados', { replace: true })
+    } else if (returnPath === '/mini-test') {
+      navigate('/mini-test', { replace: true })
+    } else if (miniTest) {
       navigate('/juego', { replace: true })
     } else {
       navigate('/mini-test', { replace: true })
@@ -177,8 +255,10 @@ export default function App() {
   }
 
   function handleLogout() {
+    sessionReturnPathRef.current = null
     setProfile(null)
-    try { localStorage.removeItem(STORAGE_KEY) } catch { /* Cleanup is best effort. */ }
+    setMiniTest(null); setRecord(null); setResult(null); setReport(''); setCareers([])
+    try { sessionStorage.removeItem(AUTH_TOKEN_KEY); sessionStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(RECORD_STORAGE_KEY); sessionStorage.removeItem(MINITEST_STORAGE_KEY) } catch { /* Cleanup is best effort. */ }
     navigate('/', { replace: true })
   }
 
@@ -192,23 +272,28 @@ export default function App() {
   }
 
   function restartMission() {
+    sessionReturnPathRef.current = null
     stopMusic(); stopArcadeMusic(); setResult(null); setReport(''); setCareers([]); setHero(null); setMetrics({ intereses: 0, materias: 0, estiloVida: 0, geolocalizacion: 0 }); setNoniBackend(null)
-    try { localStorage.removeItem(RECORD_STORAGE_KEY) } catch { /* Cleanup is best effort. */ }
+    try { sessionStorage.removeItem(RECORD_STORAGE_KEY) } catch { /* Cleanup is best effort. */ }
     try { localStorage.removeItem(HERO_STORAGE_KEY) } catch { /* Hero cleanup is best effort. */ }
     navigate('/', { replace: true })
   }
 
-  const beginJourney = useCallback(() => { playClick(); navigate('/mini-test') }, [navigate])
+  const beginJourney = useCallback(() => {
+    playClick()
+    navigate(isAuthenticatedProfile(profile) ? '/mini-test' : '/login', isAuthenticatedProfile(profile) ? undefined : { state: { from: '/mini-test' } })
+  }, [navigate, profile])
 
-  return <div className={`app-shell ${location.pathname === '/juego' ? 'app-shell-immersive' : ''}`}>
+  return <div className={`app-shell ${location.pathname === '/juego' ? 'app-shell-immersive' : ''} ${location.pathname === '/' ? 'app-shell-landing' : ''}`}>
     <a href="#contenido" className="skip-link">Saltar al contenido</a>
     {location.pathname !== '/juego' && <Navbar profile={profile} onLogin={() => navigate('/login')} onLogout={handleLogout} settings={settings} onSettingsChange={(change) => setSettings((current) => ({ ...current, ...change }))} hasResults={Boolean(result)} />}
     <main id="contenido">
       <Routes>
         <Route path="/" element={<LandingSection onStart={beginJourney} />} />
-        <Route path="/login" element={<AuthPage profile={profile} onSave={handleProfileSave} onClose={() => navigate('/')} />} />
+        <Route path="/login" element={<AuthPage profile={profile} onSave={(usuario, isNewRegistration) => handleProfileSave(usuario, isNewRegistration, location.state?.from)} onClose={() => navigate('/')} />} />
         <Route path="/admin" element={<AdminPage />} />
-        <Route path="/mini-test" element={<MiniTest open={true} onComplete={handleMiniTestComplete} />} />
+        <Route path="/vinculacion-tecnm" element={<AdminPage />} />
+        <Route path="/mini-test" element={<ProtectedSession profile={profile}><MiniTest open={true} profile={profile} onComplete={handleMiniTestComplete} /></ProtectedSession>} />
         <Route path="/juego" element={
           <ProtectedMiniTest profile={profile} miniTest={miniTest}>
             <MissionLaunch hero={hero} profile={profile} onGameComplete={handleGameComplete} onExit={() => navigate('/')} onSelectHero={chooseHero} suggestedHeroId={suggestedHeroId} />

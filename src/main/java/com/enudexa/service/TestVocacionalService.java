@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.text.Normalizer;
+import com.enudexa.util.TecnmCampusMatcher;
 
 @Service
 @RequiredArgsConstructor
@@ -74,10 +74,19 @@ public class TestVocacionalService {
     }
 
     private double calcularDiferencia(Carrera carrera, TestEvaluationRequest request) {
-        return Math.abs(carrera.getPesoIntereses() - request.intereses()) * 0.35
-                + Math.abs(carrera.getPesoMaterias() - request.materias()) * 0.35
-                + Math.abs(carrera.getPesoEstiloVida() - request.estiloVida()) * 0.15
-                + Math.abs(carrera.getPesoGeolocalizacion() - request.geolocalizacion()) * 0.15;
+        // Older catalog rows can have null weights (for example careers added
+        // by the TecNM seeder). Treat missing values as neutral so one legacy
+        // row cannot crash the whole evaluation with a NullPointerException.
+        return diferencia(carrera.getPesoIntereses(), request.intereses()) * 0.35
+                + diferencia(carrera.getPesoMaterias(), request.materias()) * 0.35
+                + diferencia(carrera.getPesoEstiloVida(), request.estiloVida()) * 0.15
+                + diferencia(carrera.getPesoGeolocalizacion(), request.geolocalizacion()) * 0.15;
+    }
+
+    private double diferencia(Double peso, Double respuesta) {
+        double valorPeso = peso == null ? 0.5 : peso;
+        double valorRespuesta = respuesta == null ? 0.5 : respuesta;
+        return Math.abs(valorPeso - valorRespuesta);
     }
 
     private Universidad seleccionarUniversidad(Carrera carrera, boolean priorizarTecnm) {
@@ -104,13 +113,7 @@ public class TestVocacionalService {
     }
 
     private boolean esTecnmCampus(Universidad universidad) {
-        String nombre = Normalizer.normalize(universidad.getNombre() == null ? "" : universidad.getNombre(), Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toUpperCase(Locale.ROOT);
-        return universidad.isEsTecnmIztapalapa1()
-                || nombre.contains("TECNM")
-                || nombre.contains("TECNOLOGICO NACIONAL DE MEXICO")
-                || nombre.contains("INSTITUTO TECNOLOGICO");
+        return TecnmCampusMatcher.isTecnmCampus(universidad);
     }
 
     private EvaluacionArcadeResponseDTO.CarreraDetalleDTO mapCarrera(Carrera carrera) {

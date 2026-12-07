@@ -1,20 +1,49 @@
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowDown, Compass, Crosshair, MapPinned, Shield, Sparkles, Swords, Target } from 'lucide-react'
 import { playClick } from '../lib/audio'
+import { setIntroMuted } from '../lib/introAudio'
 import MorosShowcaseCanvas from './MorosShowcaseCanvas'
 
-const IntroCinematica = lazy(() => import('./IntroCinematica'))
+const loadIntroCinematica = () => import('./IntroCinematica')
+const IntroCinematica = lazy(loadIntroCinematica)
+const introBackdropPreloads = new Map()
+
+function preloadIntroBackdrops() {
+  ['/assets/edunexa-campus-diurna-panorama.webp', '/assets/edunexa-campus-moros-panorama.webp'].forEach((src, index) => {
+    if (introBackdropPreloads.has(src)) return
+    const image = new Image()
+    image.decoding = 'async'
+    image.fetchPriority = index === 0 ? 'high' : 'low'
+    image.src = src
+    introBackdropPreloads.set(src, image)
+  })
+}
 
 const STEPS = [
-  { icon: Shield, number: '01', title: 'Elige tu héroe', text: 'Explora seis familias de carreras del TecNM y comienza por la que despierte tu curiosidad.', color: '#9d8cff' },
-  { icon: Crosshair, number: '02', title: 'Juega la misión', text: 'Corre, salta y toma decisiones en una aventura arcade que descubre lo que te interesa.', color: '#56efff' },
-  { icon: MapPinned, number: '03', title: 'Descubre tus rutas', text: 'Conoce carreras afines, opciones educativas cercanas y los siguientes pasos para explorar.', color: '#ff74cf' },
+  { icon: Shield, number: '01', title: 'Elige tu héroe', text: 'Explora seis familias de carreras del TecNM y comienza por la que despierte tu curiosidad.', color: '#087C86' },
+  { icon: Crosshair, number: '02', title: 'Juega la misión', text: 'Corre, salta y toma decisiones en una aventura arcade que descubre lo que te interesa.', color: '#A45D00' },
+  { icon: MapPinned, number: '03', title: 'Descubre tus rutas', text: 'Conoce carreras afines, opciones educativas cercanas y los siguientes pasos para explorar.', color: '#087C86' },
 ]
 
 export default function LandingSection({ onStart }) {
   const [introOpen, setIntroOpen] = useState(false)
-  const startIntro = useCallback(() => { playClick(); setIntroOpen(true) }, [])
+  useEffect(() => {
+    let cancelled = false
+    const prepare = () => {
+      if (cancelled) return
+      preloadIntroBackdrops()
+      loadIntroCinematica().catch(() => {})
+    }
+    const idleId = window.requestIdleCallback?.(prepare, { timeout: 1800 })
+    const timeoutId = idleId === undefined ? window.setTimeout(prepare, 900) : null
+    return () => {
+      cancelled = true
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId)
+      if (timeoutId !== null) window.clearTimeout(timeoutId)
+    }
+  }, [])
+  const startIntro = useCallback(() => { preloadIntroBackdrops(); playClick(); setIntroMuted(false); setIntroOpen(true) }, [])
   const finishIntro = useCallback(() => { setIntroOpen(false); onStart?.() }, [onStart])
 
   if (introOpen) return <Suspense fallback={<div className="arcade-intro intro-loading" role="status">Preparando la cinemática…</div>}><IntroCinematica onComplete={finishIntro} /></Suspense>
@@ -26,6 +55,9 @@ export default function LandingSection({ onStart }) {
         <h1 id="landing-title">El futuro no se <span>adivina.</span><br />Se juega.</h1>
         <p className="landing-lead">Tu brújula vocacional ahora es una aventura arcade. Elige una clase, encuentra lo que te mueve y explora carreras que podrían conectar contigo.</p>
         <div className="landing-tags"><span><Sparkles size={13} /> Sin respuestas buenas o malas</span><span><Compass size={13} /> Tú eliges la ruta</span></div>
+        <ol className="landing-journey" aria-label="Tu recorrido en EDUNEXA">
+          <li><span>01</span> Explora intereses</li><li><span>02</span> Juega y decide</li><li><span>03</span> Compara carreras</li>
+        </ol>
         <button className="insert-coin-button" type="button" onClick={startIntro}><span aria-hidden="true">🕹️</span> COMENZAR MI AVENTURA</button>
         <button type="button" className="landing-scroll" onClick={() => document.getElementById('como-funciona')?.scrollIntoView({ behavior: 'smooth' })}>Conoce cómo funciona <ArrowDown size={14} /></button>
       </div>

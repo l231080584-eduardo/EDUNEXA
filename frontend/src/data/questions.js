@@ -3,8 +3,17 @@ export const questions = [
     id: 'intereses-1',
     category: 'intereses',
     eyebrow: 'Lo que te mueve',
-    title: '¿Qué tipo de reto te daría más curiosidad?',
-    description: 'Puedes imaginar crear una app, mejorar una máquina, diseñar un espacio, explorar energía, organizar un proyecto o investigar cómo funciona la vida.',
+    type: 'choice',
+    title: 'En un proyecto, ¿qué te gustaría intentar primero?',
+    description: 'Elige la actividad que más curiosidad te da. No necesitas saber hacerlo todavía; solo imagina qué probarías.',
+    options: [
+      { id: 'tech', label: 'Crear una app o resolver un reto con computadoras' },
+      { id: 'industry', label: 'Mejorar una máquina o hacer más eficiente un proceso' },
+      { id: 'construction', label: 'Diseñar un edificio, espacio o solución para la ciudad' },
+      { id: 'energy', label: 'Encontrar una forma de generar o ahorrar energía' },
+      { id: 'business', label: 'Organizar un equipo, proyecto o emprendimiento' },
+      { id: 'life', label: 'Investigar cómo cuidar la salud, los seres vivos o el ambiente' },
+    ],
   },
   {
     id: 'materias',
@@ -27,13 +36,6 @@ export const questions = [
     title: '¿Qué tan importante es para ti conocer opciones para estudiar cerca de Iztapalapa?',
     description: 'Esta respuesta prioriza cuánto pesan las instituciones cercanas en tus recomendaciones; no cambia las carreras sugeridas.',
   },
-  {
-    id: 'intereses-2',
-    category: 'intereses',
-    eyebrow: 'Una última reflexión',
-    title: '¿Qué tanto te gusta aprender cosas nuevas junto a otras personas?',
-    description: 'Piensa en colaborar, compartir ideas y combinar habilidades distintas para resolver un reto.',
-  },
 ]
 
 export const scaleLabels = [
@@ -43,6 +45,8 @@ export const scaleLabels = [
   'Bastante',
   'Muchísimo',
 ]
+
+export const choiceCategoryIds = ['tech', 'industry', 'construction', 'energy', 'business', 'life']
 
 export function buildMetrics(answers) {
   const values = { intereses: [], materias: [], estiloVida: [], geolocalizacion: [] }

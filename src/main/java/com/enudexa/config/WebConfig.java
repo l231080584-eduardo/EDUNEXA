@@ -24,7 +24,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         // El context-path /api/v1 es añadido por el servlet y no forma parte del patrón MVC.
         registry.addMapping("/**")
-                .allowedOriginPatterns(allowedOrigins.toArray(String[]::new))
+                .allowedOrigins(allowedOrigins.toArray(String[]::new))
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*");
     }

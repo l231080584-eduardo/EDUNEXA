@@ -22,7 +22,7 @@ RUN npm ci --omit=dev --no-audit --no-fund
 COPY src ./src
 
 FROM eclipse-temurin:21-jre-alpine
-RUN apk add --no-cache nodejs npm curl tini \
+RUN apk upgrade --no-cache && apk add --no-cache nodejs npm curl tini \
     && addgroup -S edunexa \
     && adduser -S edunexa -G edunexa \
     && mkdir -p /app/bootstrap /app/jdbc /app/gateway

@@ -1,3 +1,5 @@
+import tecmnCatalog from './tecnmCatalog.json'
+
 export const GEM_CATEGORIES = {
   tech: { label: 'Tecnología', color: '#55e8ff', field: 'Sistemas · Mecatrónica · TIC · Informática · IA · Ciencia de Datos' },
   industry: { label: 'Industria', color: '#ff9f1c', field: 'Industrial · Química · Mecánica · Electromecánica · Automotriz · Ferroviaria' },
@@ -14,7 +16,7 @@ export const HERO_SPRITES = {
   energy: '/assets/heroe-energia.jpg',
   business: '/assets/heroe-negocios.jpg',
   life: '/assets/heroe-vida.jpg',
-  morosBoss: '/assets/moros-boss.jpg',
+  morosBoss: '/assets/moros-edunexa-attack-grid.png',
 }
 
 export const HERO_ARCADE_DETAILS = {
@@ -136,6 +138,27 @@ export function recommendCareers(gemCounts = {}, gemEffectiveness = {}, careerCa
     catalogNames.add(key)
     return true
   })
+  // Limit recommendations to the curated local CDMX/Edomex catalog, and keep
+  // the exact plantel offer attached to each program.
+  const regionalCampuses = (tecmnCatalog.campus || []).filter((campus) => campus.nombre && campus.fuente && Array.isArray(campus.carreras))
+  const programOffers = new Map()
+  regionalCampuses.forEach((campus) => (campus.carreras || []).forEach((name) => {
+    const key = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const offer = programOffers.get(key) || { name, offeredAt: [] }
+    const campusIdentity = campus.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    offer.offeredAt.push({ name: campus.nombre, system: campusIdentity.startsWith('instituto tecnologico') ? 'TecNM' : 'TES Edomex' })
+    programOffers.set(key, offer)
+  }))
+  const regionalProgramCatalog = [...programOffers.values()].map(({ name, offeredAt }) => {
+    const normalizedName = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const detailed = completeCatalog.find((career) => {
+      const careerName = career.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      return careerName === normalizedName || careerName.includes(normalizedName) || normalizedName.includes(careerName)
+    })
+    return detailed
+      ? { ...detailed, name, offeredAt }
+      : { ...normalizeCareer({ name, profile: `Programa académico publicado por planteles tecnológicos de CDMX y Estado de México. Revisa el sitio oficial del plantel para confirmar modalidad, plan de estudios y convocatoria vigente.` }), offeredAt }
+  })
   const categoriesFor = (category) => {
     const legacyByFamily = { tech: ['tech'], industry: ['engineering'], construction: ['design'], energy: ['engineering'], business: ['business', 'law', 'humanities'], life: ['social'] }
     return [category.id, ...(legacyByFamily[category.id] || [])]
@@ -144,7 +167,7 @@ export function recommendCareers(gemCounts = {}, gemEffectiveness = {}, careerCa
   const selectedNames = new Set()
   const addFromCategory = (category, limit) => {
     let added = 0
-    for (const career of completeCatalog.filter((item) => categoriesFor(category).includes(item.category))) {
+    for (const career of regionalProgramCatalog.filter((item) => categoriesFor(category).includes(item.category))) {
       const key = career.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       if (selectedNames.has(key)) continue
       selectedNames.add(key)

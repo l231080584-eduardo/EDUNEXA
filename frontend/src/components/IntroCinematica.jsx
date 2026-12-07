@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { playCarPassing, playExplosion, playIntroVoice, playShot, setIntroMuted, setMusicIntensity, startIntroMusic, stopIntroAudio, stopIntroVoice } from '../lib/introAudio'
 import PixiCinematicStage from './PixiCinematicStage'
+import RotatePhonePrompt, { usePortraitPhone } from './RotatePhonePrompt'
 
 const DIALOGUE = [
   { speaker: 'NINO HERNÁNDEZ · TU GUÍA', line: '¿No sabes qué estudiar? EDUNEXA te ayuda a explorar tus opciones.', voice: null },
@@ -20,11 +21,18 @@ const ACTS = [
 export default function IntroCinematica({ onComplete }) {
   const [elapsed, setElapsed] = useState(0)
   const [muted, setMuted] = useState(false)
+  const [stageReady, setStageReady] = useState(false)
+  const portraitPhone = usePortraitPhone()
   const completedRef = useRef(false)
+  const elapsedRef = useRef(0)
+  const mutedRef = useRef(false)
+  elapsedRef.current = elapsed
+  mutedRef.current = muted
   const actIndex = ACTS.findIndex((act) => elapsed >= act.start && elapsed < act.end)
   const scene = actIndex < 0 ? ACTS.length - 1 : actIndex
   const premiseCardVisible = scene === 0 && elapsed < 2.15
   const activeDialogue = premiseCardVisible ? null : DIALOGUE[scene] || null
+  const markStageReady = useCallback(() => setStageReady(true), [])
 
   const finishIntro = useCallback(() => {
     if (completedRef.current) return
@@ -35,22 +43,33 @@ export default function IntroCinematica({ onComplete }) {
   }, [onComplete])
 
   useEffect(() => {
+    // Hold the story and its sound in place until a phone is in landscape.
+    setIntroMuted(mutedRef.current)
+    if (!stageReady) return undefined
+    if (portraitPhone) {
+      stopIntroVoice()
+      stopIntroAudio()
+      return undefined
+    }
     startIntroMusic()
-    setMusicIntensity(0)
-    const startedAt = performance.now()
-    let lastScene = -1
+    const resumeAt = elapsedRef.current
+    const initialScene = Math.max(0, ACTS.findIndex((act) => resumeAt >= act.start && resumeAt < act.end))
+    setMusicIntensity(initialScene)
+    const startedAt = performance.now() - resumeAt * 1000
+    let lastScene = initialScene
     let lastVisualUpdate = -1
     let frame = 0
-    let nextSound = 0
     const soundCues = [
       [1.2, playCarPassing], [3.9, playCarPassing], [6.8, playExplosion], [9.4, playExplosion],
       [12.1, playShot], [13, playShot], [14.15, playShot], [15.35, playShot], [16.55, playShot],
       [18.05, playShot], [19.15, playShot], [20.2, playShot],
     ]
+    let nextSound = soundCues.findIndex(([at]) => at > resumeAt)
+    if (nextSound < 0) nextSound = soundCues.length
     const tick = (now) => {
       const seconds = (now - startedAt) / 1000
       const nextScene = Math.min(ACTS.length - 1, ACTS.findIndex((act) => seconds >= act.start && seconds < act.end) < 0 ? ACTS.length - 1 : ACTS.findIndex((act) => seconds >= act.start && seconds < act.end))
-      if (lastVisualUpdate < 0 || seconds - lastVisualUpdate >= 0.1) { lastVisualUpdate = seconds; setElapsed(seconds) }
+      if (lastVisualUpdate < 0 || seconds - lastVisualUpdate >= 0.1) { lastVisualUpdate = seconds; elapsedRef.current = seconds; setElapsed(seconds) }
       if (nextScene !== lastScene) {
         lastScene = nextScene
         stopIntroVoice()
@@ -70,18 +89,21 @@ export default function IntroCinematica({ onComplete }) {
       stopIntroVoice()
       stopIntroAudio()
     }
-  }, [finishIntro])
+  }, [finishIntro, portraitPhone, stageReady])
 
   const toggleMute = () => {
     const next = !muted
     setMuted(next)
+    mutedRef.current = next
     setIntroMuted(next)
   }
 
   const act = ACTS[scene]
   return (
     <main className={`arcade-intro anime-opening scene-${scene + 1}`} aria-label="Opening cinematográfico de EDUNEXA">
-      <PixiCinematicStage scene={scene} elapsed={elapsed} />
+      <PixiCinematicStage scene={scene} elapsed={elapsed} onReady={markStageReady} />
+
+      {portraitPhone && <RotatePhonePrompt />}
 
       <button className="anime-skip" type="button" onClick={finishIntro}>SALTAR INTRO <span aria-hidden="true">&gt;&gt;</span></button>
       <button className="anime-audio" type="button" onClick={toggleMute} aria-label={muted ? 'Activar audio' : 'Silenciar audio'}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}<span>{muted ? 'AUDIO OFF' : 'SONIDO 16-BIT'}</span></button>

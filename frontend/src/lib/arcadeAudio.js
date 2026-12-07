@@ -50,6 +50,12 @@ function playMusicAsset(mode) {
   const source = MUSIC_ASSETS[mode]
   if (!source || typeof Audio === 'undefined') { startSynthMusic(mode); return }
   const audio = new Audio(source)
+  // Safari on some phones cannot decode Ogg/Vorbis. Use the already-unlocked
+  // Web Audio synth there instead of waiting for an asynchronous play failure.
+  if (source.endsWith('.ogg') && audio.canPlayType?.('audio/ogg; codecs="vorbis"') === '') {
+    startSynthMusic(mode)
+    return
+  }
   audio.loop = true
   audio.preload = 'auto'
   audio.volume = muted ? 0 : mode === 'select' ? .42 : mode === 'boss' ? .68 : .54
@@ -101,23 +107,26 @@ function getContext() {
 
 function tone(frequency, duration = .12, type = 'square', volume = .12, delay = 0) {
   const ctx = getContext()
-  if (!ctx || !master) return
+  if (!ctx || !master || !Number.isFinite(ctx.currentTime) || !Number.isFinite(frequency) || !Number.isFinite(duration) || !Number.isFinite(volume)) return
   const oscillator = ctx.createOscillator()
   const gain = ctx.createGain()
-  const start = ctx.currentTime + delay
+  const start = ctx.currentTime + (Number.isFinite(delay) ? Math.max(0, delay) : 0)
+  const end = start + Math.max(.015, duration)
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return
   oscillator.type = type
   oscillator.frequency.setValueAtTime(frequency, start)
   gain.gain.setValueAtTime(.0001, start)
   gain.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), start + .012)
-  gain.gain.exponentialRampToValueAtTime(.0001, start + duration)
+  gain.gain.exponentialRampToValueAtTime(.0001, end)
   oscillator.connect(gain).connect(master)
   oscillator.start(start)
-  oscillator.stop(start + duration + .02)
+  oscillator.stop(end + .02)
 }
 
 function drum(kind, at) {
   const ctx = getContext()
-  if (!ctx || !master) return
+  if (!ctx || !master || !Number.isFinite(ctx.currentTime) || !Number.isFinite(at)) return
+  at = Math.max(at, ctx.currentTime)
   const noise = ctx.createBufferSource()
   if (!noiseBuffer || noiseBuffer.sampleRate !== ctx.sampleRate) {
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
@@ -196,13 +205,18 @@ export function playHeroWeaponSfx(heroId = 'tech') {
 function scheduleBeat() {
   const ctx = getContext()
   const track = TRACKS[musicMode]
-  if (!ctx || !track) return
+  if (!ctx || !track || !Number.isFinite(ctx.currentTime)) return
   const beat = 60 / track.bpm / 2
-  while (nextBeatAt < ctx.currentTime + .12) {
-    const at = nextBeatAt
+  if (!Number.isFinite(beat) || beat <= 0) return
+  // Browsers can pause Web Audio while a phone sleeps or backgrounds the tab.
+  // Re-anchor the clock instead of passing NaN or an unbounded backlog to AudioParam.
+  if (!Number.isFinite(nextBeatAt) || nextBeatAt < ctx.currentTime - beat * 4) nextBeatAt = ctx.currentTime
+  let scheduledBeats = 0
+  while (nextBeatAt < ctx.currentTime + .12 && scheduledBeats < 8) {
+    const at = Math.max(ctx.currentTime, nextBeatAt)
     if (step % 2 === 0) {
       const note = track.notes[(step / 2) % track.notes.length]
-      const bass = track.bass[(step / 4) % track.bass.length]
+      const bass = track.bass[Math.floor(step / 4) % track.bass.length]
       const delay = Math.max(0, at - ctx.currentTime)
       tone(note, beat * .78, track.lead, musicMode === 'boss' ? .062 : .045, delay)
       tone(note * 1.5, beat * .42, 'triangle', musicMode === 'boss' ? .026 : .02, delay + beat * .22)
@@ -212,8 +226,9 @@ function scheduleBeat() {
     if (step % 4 === 0) drum('kick', at)
     if (step % 4 === 2) drum(musicMode === 'select' ? 'hat' : 'snare', at)
     if (step % 2 === 1) drum('hat', at)
-    nextBeatAt += beat
+    nextBeatAt = at + beat
     step += 1
+    scheduledBeats += 1
   }
 }
 
@@ -224,6 +239,9 @@ export function startArcadeMusic(mode = 'select') {
   activeMusicAudio?.pause()
   activeMusicAudio = null
   if (muted) return
+  // Resume/create AudioContext inside the same tap that starts the game. If
+  // HTML audio is unsupported or delayed, the synth fallback remains audible.
+  getContext()
   playMusicAsset(mode)
 }
 

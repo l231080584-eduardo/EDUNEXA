@@ -1,7 +1,6 @@
 const SOURCES = {
   shot: '/assets/audio/disparo-cc0.wav',
   explosion: '/assets/audio/explosion-cc0.wav',
-  car: '/assets/audio/auto-pasando.mp3',
   music: '/assets/audio/musica-batalla.ogg',
 }
 
@@ -117,10 +116,10 @@ export function playExplosion() {
 }
 
 export function playCarPassing() {
-  play('car', () => {
-    playTone({ frequencies: [86, 68], duration: .92, type: 'triangle', sweep: 2.4, volume: .035 })
-    playTone({ frequencies: [], duration: .78, volume: .018, noise: true })
-  })
+  // No passing-car recording ships with the project. Use the local synth
+  // effect directly rather than requesting a missing MP3 on every intro.
+  playTone({ frequencies: [86, 68], duration: .92, type: 'triangle', sweep: 2.4, volume: .035 })
+  playTone({ frequencies: [], duration: .78, volume: .018, noise: true })
 }
 
 export function startIntroMusic() {

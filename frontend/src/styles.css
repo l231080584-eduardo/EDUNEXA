@@ -1,24 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #edf3fb;
-  background: #090b12;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Oxanium", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--palette-secondary);
+  background: #081A2B;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --bg: #090b12;
-  --surface: #10141e;
-  --surface-raised: #151b27;
-  --surface-soft: #121722;
-  --border: rgba(164, 183, 212, .13);
-  --border-bright: rgba(83, 230, 224, .3);
-  --text: #edf3fb;
-  --muted: #9ba8b9;
-  --subtle: #6f7c8e;
-  --cyan: #65ece4;
-  --cyan-strong: #29cec7;
-  --purple: #ae97ff;
-  --danger: #ff9d9d;
+  --palette-background: #081A2B; /* Azul Noche Campus */
+  --palette-secondary: #DCE8F1; /* Titanio claro para texto sobre fondos oscuros */
+  --palette-panel: #C7D7E1;
+  --palette-panel-raised: #E8F0F4;
+  --palette-panel-inset: #AFC3D0;
+  --palette-ink: #0B2032;
+  --palette-ink-muted: #344B5D;
+  --palette-accent-ink: #633A00;
+  --palette-turquoise-ink: #00545B;
+  --palette-danger-ink: #8F1028;
+  --palette-accent: #FFB52E; /* Ámbar Campus */
+  --palette-turquoise: #39D9DF; /* Pulso Tecnológico */
+  --palette-moros: #F23950; /* Peligro MOROS */
+  --bg: var(--palette-background);
+  --surface: var(--palette-panel);
+  --surface-raised: var(--palette-panel-raised);
+  --surface-soft: var(--palette-panel-inset);
+  --border: color-mix(in srgb, var(--palette-background), transparent 72%);
+  --border-bright: color-mix(in srgb, var(--palette-accent), transparent 22%);
+  --text: var(--palette-secondary);
+  --muted: #B9C9D7;
+  --subtle: #8EA4B6;
+  --cyan: var(--palette-turquoise);
+  --cyan-strong: var(--palette-turquoise);
+  --purple: var(--palette-turquoise);
+  --danger: var(--palette-moros);
   --scale: 1;
   color-scheme: dark;
 }
@@ -26,26 +41,26 @@
 :root[data-font-scale="1"] { --scale: 1.08; }
 :root[data-font-scale="2"] { --scale: 1.16; }
 :root[data-contrast="high"] {
-  --bg: #000;
-  --surface: #050505;
-  --surface-raised: #101010;
-  --surface-soft: #090909;
-  --border: rgba(255, 255, 255, .48);
-  --border-bright: #00ffff;
-  --text: #fff;
-  --muted: #f1f1f1;
-  --subtle: #d3d3d3;
-  --cyan: #00ffff;
-  --cyan-strong: #00ffff;
-  --purple: #ffcbff;
-  --danger: #ffb3b3;
+  --bg: var(--palette-background);
+  --surface: var(--palette-panel);
+  --surface-raised: var(--palette-panel-raised);
+  --surface-soft: var(--palette-panel-inset);
+  --border: var(--palette-background);
+  --border-bright: var(--palette-accent);
+  --text: var(--palette-secondary);
+  --muted: #B9C9D7;
+  --subtle: #8EA4B6;
+  --cyan: var(--palette-turquoise);
+  --cyan-strong: var(--palette-turquoise);
+  --purple: var(--palette-turquoise);
+  --danger: var(--palette-moros);
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 body { min-width: 320px; margin: 0; background: var(--bg); color: var(--text); font-size: 16px; zoom: var(--scale); transition: background .2s ease, color .2s ease; }
-body::before { position: fixed; z-index: -1; inset: 0; pointer-events: none; content: ""; background: radial-gradient(ellipse 50% 42% at 50% -10%, rgba(37, 110, 127, .12), transparent 78%), radial-gradient(ellipse 50% 52% at 99% 47%, rgba(82, 58, 132, .075), transparent 72%); }
+body::before { position: fixed; z-index: -1; inset: 0; pointer-events: none; content: ""; background: radial-gradient(ellipse 50% 42% at 50% -10%, rgba(57, 217, 223, .12), transparent 78%), radial-gradient(ellipse 50% 52% at 99% 47%, rgba(255, 181, 46, .055), transparent 72%); }
 button, input { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; }
@@ -516,6 +531,8 @@ kbd { display: inline-grid; min-width: 17px; height: 18px; place-items: center; 
 .route-estimate small { grid-column: 1 / -1; color: var(--subtle); font-size: 9px; }
 .career-detail-list { display: grid; gap: 12px; margin-top: 13px; }
 .career-detail-card { overflow: hidden; padding: 18px; border: 1px solid transparent; border-radius: 13px; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(125deg, rgba(101,236,228,.52), rgba(174,151,255,.5), rgba(255,112,141,.3)) border-box; box-shadow: 0 0 22px rgba(101,236,228,.045); }
+.career-offer-note { margin: 12px 0 16px; padding: 10px 12px; border-left: 2px solid var(--cyan); border-radius: 0 8px 8px 0; background: rgba(93,246,235,.045); color: var(--muted); font-size: 11px; line-height: 1.55; }
+.career-offer-note strong { color: var(--cyan); }
 .career-detail-heading { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
 .career-rank { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; color: var(--cyan); border: 1px solid rgba(101,236,228,.35); border-radius: 11px; background: rgba(101,236,228,.07); font-size: 12px; font-weight: 750; }
 .career-detail-heading .eyebrow { margin: 0; font-size: 8px; }
@@ -732,6 +749,27 @@ kbd { display: inline-grid; min-width: 17px; height: 18px; place-items: center; 
 .arcade2d-pause-overlay { position: absolute; z-index: 8; top: 50%; left: 50%; display: grid; min-width: min(260px, 80%); gap: 8px; justify-items: center; padding: 22px 28px; transform: translate(-50%, -50%); border: 1px solid rgba(141, 255, 224, .72); border-radius: 12px; color: #eafff6; background: rgba(5, 13, 24, .9); box-shadow: 0 0 30px rgba(90, 242, 213, .22); text-align: center; pointer-events: none; }
 .arcade2d-pause-overlay strong { color: #9dffe3; font: 950 27px ui-monospace, Consolas, monospace; letter-spacing: .16em; }
 .arcade2d-pause-overlay span { font: 800 10px ui-monospace, Consolas, monospace; letter-spacing: .08em; }
+.arcade-vocational-overlay { position: fixed; z-index: 11; inset: 0; display: grid; place-items: center; padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); overflow-y: auto; background: rgba(3, 7, 15, .76); backdrop-filter: blur(8px); }
+.arcade-vocational-card { display: grid; width: min(680px, 100%); max-height: min(92dvh, 820px); gap: 13px; overflow-y: auto; padding: clamp(18px, 4vw, 30px); border: 1px solid rgba(86, 234, 222, .6); border-radius: 18px; color: #edf5ff; background: linear-gradient(155deg, rgba(17, 30, 48, .99), rgba(8, 12, 26, .99)); box-shadow: 0 22px 80px #000b, 0 0 35px rgba(71, 225, 221, .12); }
+.arcade-vocational-kicker { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; color: #69e9e2; font: 850 9px ui-monospace, Consolas, monospace; letter-spacing: .12em; }
+.arcade-vocational-progress { height: 5px; overflow: hidden; border-radius: 9px; background: rgba(154, 174, 201, .17); }
+.arcade-vocational-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #59e8df, #a987ff); transition: width .25s ease; }
+.arcade-vocational-card > .eyebrow { margin: 5px 0 -6px; color: #ffc96b; font: 850 9px ui-monospace, Consolas, monospace; letter-spacing: .12em; }
+.arcade-vocational-card h2 { margin: 0; font-size: clamp(21px, 4vw, 30px); line-height: 1.17; }
+.arcade-vocational-context { margin: 0; color: #bdcadd; font-size: 14px; line-height: 1.5; }
+.arcade-vocational-hint { margin: 0; color: #6ee8d8; font-size: 12px; font-weight: 700; line-height: 1.45; }
+.arcade-vocational-options { display: grid; gap: 9px; margin-top: 4px; }
+.arcade-vocational-options button { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; min-height: 68px; padding: 13px 15px; border: 1px solid color-mix(in srgb, var(--area-color), transparent 62%); border-radius: 11px; color: #eaf2fb; background: color-mix(in srgb, var(--area-color), #111a2a 93%); text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+.arcade-vocational-options button:hover, .arcade-vocational-options button:focus-visible { transform: translateY(-1px); border-color: var(--area-color); background: color-mix(in srgb, var(--area-color), #111a2a 85%); outline: 2px solid color-mix(in srgb, var(--area-color), transparent 45%); outline-offset: 2px; }
+.arcade-vocational-options button strong { color: var(--area-color); font-size: 13px; }
+.arcade-vocational-options button span { grid-column: 1; color: #d4dcea; font-size: 12px; line-height: 1.42; }
+.arcade-vocational-options button i { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--area-color); font-size: 21px; font-style: normal; }
+.arcade-vocational-options button.is-selected { border-color: var(--area-color); background: color-mix(in srgb, var(--area-color), #111a2a 80%); box-shadow: 0 0 0 2px color-mix(in srgb, var(--area-color), transparent 62%), 0 0 20px color-mix(in srgb, var(--area-color), transparent 82%); }
+.arcade-vocational-confirm { min-height: 48px; margin-top: 3px; border: 1px solid #63eee6; border-radius: 9px; color: #03181d; background: #63eee6; font-weight: 950; letter-spacing: .06em; cursor: pointer; }
+.arcade-vocational-confirm:disabled { border-color: rgba(129, 155, 175, .25); color: #758396; background: rgba(87, 103, 123, .18); cursor: not-allowed; }
+.arcade-vocational-overlay { z-index: 140; pointer-events: auto; touch-action: pan-y; }
+.arcade-vocational-card, .arcade-vocational-options, .arcade-vocational-options button { pointer-events: auto; }
+.arcade-vocational-footnote { color: #8999ad; font-size: 10px; text-align: center; }
 .arcade2d-end-card { position: absolute; z-index: 3; top: 52%; left: 50%; display: grid; width: min(390px, calc(100% - 32px)); gap: 12px; padding: 20px; transform: translate(-50%, -30%); border: 1px solid rgba(255, 224, 120, .6); border-radius: 14px; background: rgba(11, 25, 36, .96); text-align: center; }
 .arcade2d-end-card strong { color: #ffe16a; font-size: 20px; }
 .arcade2d-end-card span { color: #e7f0f1; font-size: 12px; line-height: 1.5; }
@@ -865,6 +903,13 @@ kbd { display: inline-grid; min-width: 17px; height: 18px; place-items: center; 
 .minitest-question h2 { margin: 0 0 10px; font-size: clamp(20px, 3.5vw, 28px); font-weight: 800; letter-spacing: -.04em; line-height: 1.25; }
 .minitest-question p { color: var(--muted); font-size: 12px; line-height: 1.6; max-width: 460px; margin: 0 auto; }
 .minitest-scale { display: flex; gap: 8px; margin-bottom: 20px; }
+.minitest-scale-hint { margin: -10px 0 12px; color: var(--muted); font-size: 10px; text-align: center; }
+.minitest-scale-hint strong { color: var(--text); }
+.minitest-activity-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 0 0 20px; }
+.minitest-activity-option { display: flex; align-items: center; gap: 11px; min-height: 58px; padding: 11px 13px; border: 1px solid color-mix(in srgb, var(--area-color), transparent 75%); border-radius: 11px; background: linear-gradient(110deg, color-mix(in srgb, var(--area-color), transparent 94%), rgba(255, 255, 255, .02)); color: var(--text); text-align: left; font: inherit; font-size: 11px; line-height: 1.45; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease; }
+.minitest-activity-option:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--area-color), transparent 35%); }
+.minitest-activity-option.is-selected { border-color: var(--area-color); background: color-mix(in srgb, var(--area-color), transparent 88%); box-shadow: 0 0 15px color-mix(in srgb, var(--area-color), transparent 85%); }
+.minitest-activity-check { display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; border: 1px solid color-mix(in srgb, var(--area-color), transparent 40%); border-radius: 50%; color: var(--area-color); font-size: 11px; font-weight: 800; }
 .scale-option { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 10px; background: rgba(255, 255, 255, .02); color: var(--muted); cursor: pointer; transition: all .15s ease; }
 .scale-option:hover { border-color: rgba(93, 246, 235, .3); background: rgba(93, 246, 235, .04); }
 .scale-option.is-selected { border-color: var(--cyan); background: rgba(93, 246, 235, .1); color: #fff; box-shadow: 0 0 16px rgba(93, 246, 235, .15); }
@@ -907,8 +952,12 @@ kbd { display: inline-grid; min-width: 17px; height: 18px; place-items: center; 
 .nav-next:not(:disabled):hover { background: rgba(93, 246, 235, .14); }
 .minitest-header { text-align: center; margin-bottom: 24px; }
 .minitest-header svg { color: #ffcf72; margin-bottom: 8px; }
+.minitest-guide-portrait { display: block; width: 72px; height: 72px; object-fit: contain; margin: 0 auto 10px; image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(93, 246, 235, .18)); }
+.minitest-inline-guide { flex: 0 0 auto; width: 30px; height: 34px; object-fit: contain; image-rendering: pixelated; }
 .minitest-header h2 { margin: 0 0 8px; font-size: clamp(20px, 3.5vw, 26px); font-weight: 800; }
 .minitest-header p { color: var(--muted); font-size: 12px; }
+.minitest-header .minitest-interest-note { margin: 10px auto 0; color: var(--subtle); font-size: 10px; line-height: 1.5; }
+.minitest-interest-note strong { color: var(--cyan); }
 .minitest-top-categories { margin-bottom: 24px; }
 .minitest-top-categories h3 { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); margin-bottom: 12px; }
 .category-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -1008,13 +1057,14 @@ kbd { display: inline-grid; min-width: 17px; height: 18px; place-items: center; 
 .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls { position: fixed; z-index: 8; inset: auto 0 max(18px, env(safe-area-inset-bottom)); display: block; width: 100%; height: 76px; padding: 0; pointer-events: none; }
 .arcade-touch-button { position: absolute; display: flex; width: 58px; min-height: 58px; flex-direction: column; gap: 3px; border: 1px solid rgba(125, 219, 230, .4); border-radius: 13px; background: rgba(8, 17, 31, .58); box-shadow: 0 4px 18px #0006; pointer-events: auto; backdrop-filter: blur(8px); }
 .arcade-touch-button span { font-size: 7px; }.arcade-touch-button svg { width: 19px; height: 19px; }
-.arcade-touch-button:nth-child(1) { left: max(18px, env(safe-area-inset-left)); }.arcade-touch-button:nth-child(2) { left: max(84px, calc(env(safe-area-inset-left) + 82px)); }.arcade-touch-button:nth-child(3) { right: max(156px, calc(env(safe-area-inset-right) + 156px)); }.arcade-touch-button:nth-child(4) { right: max(84px, calc(env(safe-area-inset-right) + 82px)); }.arcade-touch-button:nth-child(5) { right: max(18px, env(safe-area-inset-right)); }
+.arcade-touch-button:nth-child(1) { left: max(18px, env(safe-area-inset-left)); }.arcade-touch-button:nth-child(2) { left: max(84px, calc(env(safe-area-inset-left) + 82px)); }.arcade-touch-button:nth-child(3) { right: max(228px, calc(env(safe-area-inset-right) + 228px)); }.arcade-touch-button:nth-child(4) { right: max(156px, calc(env(safe-area-inset-right) + 156px)); }.arcade-touch-button:nth-child(5) { right: max(84px, calc(env(safe-area-inset-right) + 82px)); }.arcade-touch-button:nth-child(6) { right: max(18px, env(safe-area-inset-right)); }
 .arcade2d-start-overlay { position: absolute; z-index: 5; top: 50%; left: 50%; width: min(430px, calc(100% - 36px)); transform: translate(-50%, -50%); }.arcade2d-end-card { position: absolute; z-index: 9; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .character-heading-actions { display: flex; align-items: center; gap: 8px; }.audio-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid rgba(93, 246, 235, .28); border-radius: 8px; color: #c9ffff; background: rgba(4, 14, 26, .72); cursor: pointer; font: 800 8px ui-monospace, monospace; letter-spacing: .06em; }
 .hero-class-card > small { display: -webkit-box; min-height: 2.4em; overflow: hidden; font-size: 8px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .hero-attributes { display: grid; gap: 7px; margin: 12px 0; }.hero-attribute { display: grid; grid-template-columns: minmax(90px,1fr) 90px 24px; align-items: center; gap: 7px; color: #d9e1f2; font-size: 8px; }.hero-attribute > div { display: flex; gap: 3px; }.hero-attribute i { height: 5px; flex: 1; border-radius: 4px; background: rgba(180, 196, 216, .17); }.hero-attribute i.is-filled { background: var(--hero-color); box-shadow: 0 0 7px color-mix(in srgb,var(--hero-color),transparent 25%); }.hero-attribute b { color: var(--hero-color); font-size: 8px; }
 .hero-career-tags { display: flex; flex-wrap: wrap; gap: 4px; }.hero-career-tags span { padding: 3px 5px; border: 1px solid color-mix(in srgb,var(--hero-color),transparent 72%); border-radius: 5px; color: #e9efff; background: color-mix(in srgb,var(--hero-color),transparent 94%); font-size: 8px; }
 @media(max-width:760px) {
+.arcade-vocational-overlay { align-items: center; padding-inline: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }.arcade-vocational-card { gap: 10px; max-height: min(94dvh, 760px); padding: 16px; border-radius: 14px; }.arcade-vocational-card h2 { font-size: clamp(19px, 5.5vw, 25px); }.arcade-vocational-context { font-size: 12px; }.arcade-vocational-hint { font-size: 11px; }.arcade-vocational-options { gap: 7px; }.arcade-vocational-options button { min-height: 62px; padding: 10px 12px; }.arcade-vocational-options button span { font-size: 11px; }
 .arcade-combat-hud { grid-template-columns: 1fr auto; gap: 6px; min-height: 58px; padding: 5px 7px; }.combat-noni { grid-column: 1; }.combat-noni .nino-guide-portrait { width: 44px; height: 44px; flex-basis: 44px; }.combat-noni strong { max-width: 45vw; font-size: 9px; }.combat-stat-badges { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 3px; }.combat-stat-badges > span { min-width: 0; flex: 1; padding: 4px 3px; }.combat-stat-badges small { font-size: 6px; }.combat-stat-badges b { font-size: 9px; }.combat-hud-actions { grid-column: 2; grid-row: 1; }.arcade2d-boss-health { top: calc(max(10px, env(safe-area-inset-top)) + 111px); }.moros-taunt { top: calc(max(10px, env(safe-area-inset-top)) + 151px); }.arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls { bottom: max(13px, env(safe-area-inset-bottom)); height: 62px; }.arcade-touch-button { width: 52px; min-height: 52px; }.arcade-touch-button:nth-child(2) { left: max(77px, calc(env(safe-area-inset-left) + 75px)); }.arcade-touch-button:nth-child(3) { right: max(145px, calc(env(safe-area-inset-right) + 145px)); }.arcade-touch-button:nth-child(4) { right: max(77px, calc(env(safe-area-inset-right) + 75px)); }.arcade-touch-button:nth-child(5) { right: max(13px, env(safe-area-inset-right)); }.character-select-heading { gap: 8px; }.character-heading-actions { flex-wrap: wrap; justify-content: flex-end; }.character-heading-actions .character-back { white-space: nowrap; }.weapon-spec-panel { max-height: min(75vh, 680px); overflow-y: auto; }
 }
 
@@ -1267,3 +1317,926 @@ kbd { display: inline-grid; min-width: 17px; height: 18px; place-items: center; 
   .university-actions .university-link { width: auto; }
   .arcade-final-countdown { top: clamp(188px, 28vh, 222px); right: 8px; min-width: 140px; }
 }
+
+/* Five clear touch controls; dodge is triggered by double-tapping a direction. */
+.arcade-control-hint { position: absolute; right: 0; bottom: calc(100% + 4px); display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: max-content; max-width: min(92vw, 330px); margin: 0; padding: 5px 9px; border: 1px solid rgba(125,219,230,.22); border-radius: 999px; background: rgba(8,17,31,.82); color: #d9e9f0; font-size: 9px; line-height: 1.2; pointer-events: none; }
+.arcade-control-hint svg { color: var(--cabinet-accent); flex: 0 0 auto; }
+.arcade-touch-button[data-action="left"] { left: max(18px, env(safe-area-inset-left)); right: auto; }
+.arcade-touch-button[data-action="right"] { left: max(84px, calc(env(safe-area-inset-left) + 82px)); right: auto; }
+.arcade-touch-button[data-action="up"] { right: max(156px, calc(env(safe-area-inset-right) + 156px)); left: auto; }
+.arcade-touch-button[data-action="fire"] { right: max(84px, calc(env(safe-area-inset-right) + 82px)); left: auto; }
+.arcade-touch-button[data-action="grenade"] { right: max(18px, env(safe-area-inset-right)); left: auto; }
+@media (max-width: 700px) {
+  .arcade-touch-button[data-action="left"] { left: max(13px, env(safe-area-inset-left)); }
+  .arcade-touch-button[data-action="right"] { left: max(77px, calc(env(safe-area-inset-left) + 75px)); }
+  .arcade-touch-button[data-action="up"] { right: max(145px, calc(env(safe-area-inset-right) + 145px)); }
+  .arcade-touch-button[data-action="fire"] { right: max(77px, calc(env(safe-area-inset-right) + 75px)); }
+  .arcade-touch-button[data-action="grenade"] { right: max(13px, env(safe-area-inset-right)); }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .arcade-control-hint { right: 50%; transform: translateX(50%); }
+}
+@media (max-width: 420px) {
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .arcade-control-hint { max-width: 96vw; font-size: 8px; }
+}
+
+.career-featured-card { position: relative; overflow: hidden; margin: 18px 0 24px; padding: clamp(18px, 3vw, 30px); border: 1px solid rgba(101,236,228,.48); border-radius: 18px; background: radial-gradient(ellipse at 100% 0, rgba(101,236,228,.12), transparent 48%), linear-gradient(145deg, rgba(16,31,44,.98), rgba(12,18,31,.98)); box-shadow: 0 16px 48px rgba(0,0,0,.24), inset 0 0 30px rgba(101,236,228,.035); }
+.career-featured-heading { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid rgba(168,190,210,.15); }
+.career-featured-rank { display: grid; width: 50px; height: 50px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(101,236,228,.6); border-radius: 15px; background: rgba(101,236,228,.12); color: var(--cyan); font-size: 20px; font-weight: 900; }
+.career-featured-heading .eyebrow { margin: 0 0 5px; color: var(--cyan); font-size: 9px; }
+.career-featured-heading h3 { margin: 0; color: var(--text); font-size: clamp(22px, 3vw, 34px); line-height: 1.15; }
+.career-featured-sparkle { margin-left: auto; color: #ffe28a; flex: 0 0 auto; }
+.career-featured-profile { max-width: 900px; margin: 18px 0; color: var(--text); font-size: clamp(14px, 1.4vw, 17px); line-height: 1.65; }
+.career-featured-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.career-featured-columns section { padding: 16px; border: 1px solid rgba(168,190,210,.13); border-radius: 12px; background: rgba(6,14,25,.42); }
+.career-featured-columns h4 { margin: 0 0 8px; color: var(--cyan); font-size: 12px; }
+.career-featured-columns ul { display: grid; gap: 7px; margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.career-featured-columns li::marker { color: var(--cyan); }
+.career-featured-columns p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.career-featured-note { margin: 14px 0 0; color: var(--subtle); font-size: 10px; line-height: 1.5; }
+@media (max-width: 620px) {
+  .career-featured-card { margin: 12px 0 18px; padding: 16px; }
+  .career-featured-heading { gap: 10px; }
+  .career-featured-rank { width: 42px; height: 42px; border-radius: 12px; font-size: 17px; }
+  .career-featured-heading .eyebrow { font-size: 8px; line-height: 1.4; }
+  .career-featured-heading h3 { font-size: 22px; }
+  .career-featured-columns { grid-template-columns: 1fr; gap: 9px; }
+  .career-featured-profile { margin: 14px 0; font-size: 14px; }
+}
+
+/* Keep the mini-test choices readable as independent touch targets. */
+.minitest-scale > .scale-option { display: flex; min-width: 0; flex-basis: 0; }
+.minitest-card.is-scenario .minitest-scenario-options > .minitest-scenario-option { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; white-space: normal; }
+.minitest-result-card .minitest-area-options > .minitest-area-option { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: start; white-space: normal; }
+.minitest-result-card .minitest-area-option > strong { display: block; min-width: 0; }
+.minitest-result-card .minitest-area-option > small { display: block; min-width: 0; }
+@media (max-width: 640px) {
+  .minitest-overlay,.minitest-results { align-items: start; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .minitest-card { width: 100%; padding: 22px 16px; }
+  .minitest-progress { gap: 9px; margin-bottom: 19px; }
+  .minitest-progress .eyebrow { font-size: 10px; }
+  .minitest-question { margin-bottom: 21px; }
+  .minitest-question h2 { font-size: clamp(22px, 6.2vw, 30px); }
+  .minitest-question p { font-size: 14px; line-height: 1.55; }
+  .minitest-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+  .scale-option { min-height: 78px; padding: 12px 3px; }
+  .scale-value { font-size: 22px; }
+  .scale-label { font-size: 10px; overflow-wrap: anywhere; }
+  .minitest-scenario-options { gap: 9px; }
+  .minitest-scenario-option { min-height: 72px; padding: 13px; font-size: 14px; line-height: 1.5; }
+  .scenario-area-label { font-size: 10px; }
+  .minitest-non-message { align-items: flex-start; font-size: 12px; line-height: 1.5; }
+  .minitest-nav { gap: 10px; }
+  .nav-back,.nav-next { min-height: 46px; padding: 10px 13px; font-size: 12px; }
+  .minitest-result-card { max-height: none; }
+  .minitest-result-card .minitest-area-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .minitest-result-card .minitest-area-option { min-height: 72px; padding: 10px 8px; }
+  .minitest-result-card .minitest-area-option strong { font-size: 11px; }
+  .minitest-result-card .minitest-area-option small { font-size: 9px; line-height: 1.4; }
+}
+
+/* Final usability pass: clear CTA, readable phone overlays, and landscape-first play. */
+.character-transform { position: relative; z-index: 2; display: grid; justify-items: center; gap: 13px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 28px); overflow-y: auto; padding: clamp(20px, 4vw, 34px); border: 1px solid rgba(255, 225, 106, .72); border-radius: 20px; color: #f5f7fa; background: linear-gradient(145deg, rgba(10, 22, 34, .98), rgba(8, 11, 22, .98)); box-shadow: 0 20px 70px #000a, 0 0 42px #4be9ef2b; text-align: center; }
+.character-transform .transform-hero-sprite { width: min(190px, 42vw); height: min(220px, 27vh); object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 18px #5cece5a8); }
+.character-transform .eyebrow { margin: 0; color: #68eee5; font-size: 11px; letter-spacing: .12em; }
+.character-transform h2 { margin: 0; font-size: clamp(25px, 5vw, 38px); }
+.character-transform > p:not(.eyebrow) { max-width: 44ch; margin: 0; color: #d3dee9; font-size: 15px; line-height: 1.6; }
+.character-transform > strong { color: #ffe16a; font-size: 16px; }
+.transform-continue { display: inline-flex; min-width: min(360px, 100%); min-height: 56px; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; padding: 12px 22px; border: 1px solid #fff09b; border-radius: 12px; color: #171c26; background: linear-gradient(100deg, #ffe16a, #ffc249); box-shadow: 0 5px 0 #a96c20, 0 0 24px #ffd95235; cursor: pointer; font-size: 15px; font-weight: 950; letter-spacing: .07em; }
+.transform-continue:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.transform-continue:focus-visible { outline: 3px solid #65f5ef; outline-offset: 4px; }
+.character-transform > small { color: #b5c2d0; font-size: 12px; line-height: 1.5; }
+.arcade-rotate-notice { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(3, 6, 13, .88); backdrop-filter: blur(8px); }
+.arcade-rotate-notice > div { display: grid; max-width: 390px; justify-items: center; gap: 12px; padding: 25px; border: 1px solid #59eee2; border-radius: 18px; background: #0c1725; color: #edf7fb; text-align: center; box-shadow: 0 0 35px #42e5dd33; }
+.arcade-rotate-notice > div > span { color: #68eee5; font-size: 48px; line-height: 1; }
+.arcade-rotate-notice p,.arcade-rotate-notice h3 { margin: 0; }
+.arcade-rotate-notice .eyebrow { color: #68eee5; font-size: 10px; letter-spacing: .14em; }
+.arcade-rotate-notice h3 { font-size: 24px; }
+.arcade-rotate-notice p:not(.eyebrow) { color: #becbd6; font-size: 14px; line-height: 1.55; }
+.arcade-rotate-notice button { min-height: 46px; padding: 10px 18px; border: 1px solid #63ebe5; border-radius: 10px; color: #041319; background: #67eee5; font-weight: 900; cursor: pointer; }
+.arcade-game-over .nino-guide-portrait { width: 80px; height: 80px; }
+.admin-card .admin-table a { color: #69eee5; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .anime-act-heading { top: max(62px, calc(env(safe-area-inset-top) + 54px)); left: 12px; max-width: min(92vw, 540px); padding: 9px 12px 10px; }
+  .anime-act-heading span { font-size: 9px; }
+  .anime-act-heading h1 { font-size: clamp(25px, 7.3vw, 36px); line-height: 1.02; }
+  .anime-story-card { top: 23%; width: calc(100% - 28px); padding: 17px 16px 18px; }
+  .anime-story-card strong { font-size: clamp(23px, 6.3vw, 30px); }
+  .anime-campus-label { right: 13px; bottom: 31%; max-width: 62vw; padding: 6px 9px; background: #07111dd9; font-size: 9px; }
+  .anime-boss-name { right: 14px; bottom: 29%; left: auto; padding: 8px 11px; background: #190a13df; font-size: 16px; }
+  .anime-dialogue,.anime-dialogue.is-moros { right: 12px; bottom: max(56px, calc(env(safe-area-inset-bottom) + 51px)); left: 12px; width: auto; min-height: 76px; gap: 10px; padding: 11px 13px; clip-path: none; border-radius: 10px; }
+  .anime-dialogue small { font-size: 9px; }
+  .anime-dialogue p { font-size: 14px; line-height: 1.45; }
+  .anime-timeline { bottom: max(10px, env(safe-area-inset-bottom)); }
+  .anime-timeline > span { font-size: 9px; }
+  .anime-timeline i { width: 20px; }
+  .anime-opening .anime-title-emblem { top: max(74px, calc(env(safe-area-inset-top) + 65px)); bottom: auto; }
+  .anime-opening .anime-title-emblem span,.anime-opening .anime-title-emblem small { font-size: 9px; line-height: 1.5; }
+  .anime-opening .anime-title-emblem strong { font-size: clamp(34px, 9vw, 48px); }
+  .anime-final-hero-unit { height: 22vh !important; }
+  .anime-final-moros { height: 28vh !important; }
+  .anime-guardian-label { font-size: 8px; }
+  .arcade-combat-hud { top: max(6px, env(safe-area-inset-top)); }
+}
+
+@media (max-width: 700px) and (orientation: landscape) {
+  .arcade-combat-hud { grid-template-columns: minmax(180px, 1fr) auto; min-height: 51px; padding: 4px 7px; }
+  .combat-noni .nino-guide-portrait { width: 40px; height: 40px; flex-basis: 40px; }
+  .combat-stat-badges { grid-column: 2; grid-row: 1; }
+  .combat-hud-actions { grid-column: 3; grid-row: 1; }
+  .arcade2d-boss-health { top: calc(max(6px, env(safe-area-inset-top)) + 58px); }
+  .moros-taunt { top: calc(max(6px, env(safe-area-inset-top)) + 96px); }
+}
+
+/* Five evenly sized touch targets leave room for the added grenade on phones. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls {
+    inset: auto 0 max(8px, env(safe-area-inset-bottom));
+    display: grid;
+    width: 100%;
+    height: 62px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(3px, 1.2vw, 8px);
+    padding: 3px max(7px, env(safe-area-inset-right)) 3px max(7px, env(safe-area-inset-left));
+  }
+  .arcade-touch-button,
+  .arcade-touch-button:nth-child(n) {
+    position: static;
+    width: auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 2px 1px;
+  }
+  .arcade-touch-button svg { width: clamp(15px, 4vw, 19px); height: clamp(15px, 4vw, 19px); }
+  .arcade-touch-button span { max-width: 100%; font-size: clamp(5px, 1.55vw, 8px); letter-spacing: 0; line-height: 1.05; text-align: center; }
+}
+
+@media (max-width: 420px) {
+  .anime-act-heading { max-width: 94vw; }
+  .anime-dialogue,.anime-dialogue.is-moros { bottom: max(54px, calc(env(safe-area-inset-bottom) + 47px)); min-height: 82px; }
+  .anime-dialogue p { font-size: 13px; }
+  .anime-opening .anime-title-emblem { width: min(94vw, 500px); padding-inline: 9px; }
+  .transform-continue { min-height: 54px; padding-inline: 14px; font-size: 13px; }
+}
+
+/* TecNM blue, high-contrast accessibility palette. */
+:root[data-contrast="high"] body::before { background: none; }
+:root[data-contrast="high"] .panel,
+:root[data-contrast="high"] .auth-card,
+:root[data-contrast="high"] .admin-card,
+:root[data-contrast="high"] .minitest-card,
+:root[data-contrast="high"] .character-select-panel,
+:root[data-contrast="high"] .weapon-spec-panel,
+:root[data-contrast="high"] .applicant-banner { color: var(--text); border-color: var(--border); }
+:root[data-contrast="high"] .minitest-area-option,
+:root[data-contrast="high"] .scale-option,
+:root[data-contrast="high"] .minitest-scenario-option { color: var(--text); background: #0b2c53; border-color: #8bc8ff; }
+:root[data-contrast="high"] .minitest-area-option small,
+:root[data-contrast="high"] .scale-label,
+:root[data-contrast="high"] .minitest-question p,
+:root[data-contrast="high"] .minitest-result-card p { color: #e2efff; }
+:root[data-contrast="high"] .minitest-area-option.is-selected,
+:root[data-contrast="high"] .scale-option.is-selected,
+:root[data-contrast="high"] .minitest-scenario-option.is-selected { background: #164b7e; border-color: #a6dcff; }
+:root[data-contrast="high"] button:focus-visible,
+:root[data-contrast="high"] a:focus-visible,
+:root[data-contrast="high"] input:focus-visible { outline-color: #a6dcff; box-shadow: 0 0 0 4px #53aaff66; }
+
+/* Keep the mini-test result sheet scrollable on short phone screens. */
+@media (max-width: 700px) {
+  .minitest-overlay,
+  .minitest-results { display: block; overflow-x: hidden; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .minitest-card { margin: 0 auto 16px; }
+  .minitest-result-card { width: 100%; max-height: none; overflow: visible; }
+  .minitest-result-card .minitest-area-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .minitest-result-card .category-bar { grid-template-columns: minmax(80px, 1fr) minmax(55px, 1.2fr) 36px; gap: 6px; }
+  .minitest-result-card .category-label { font-size: 9px; }
+  .minitest-result-card .category-score { font-size: 9px; }
+}
+
+/* Give all six heroes legible cards in a phone held sideways. */
+@media (max-width: 700px) and (orientation: landscape) {
+  .character-modal { display: block; overflow-y: auto; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+  .character-select-panel { width: 100%; max-height: none; padding: 12px; }
+  .character-select-heading { align-items: center; gap: 8px; }
+  .character-select-heading h2 { font-size: 22px; }
+  .character-select-heading p:not(.eyebrow) { font-size: 9px; }
+  .character-select-layout { grid-template-columns: minmax(0, 1.25fr) minmax(185px, .8fr); gap: 8px; margin: 10px 0; }
+  .hero-class-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0; }
+  .hero-class-card { min-height: 132px; grid-template-rows: 16px 48px auto auto; gap: 3px; padding: 6px; }
+  .hero-class-card .hero-pixel-portrait { width: auto; height: 48px; }
+  .hero-class-card > strong { font-size: 9px; line-height: 1.15; }
+  .hero-class-area,.hero-class-weapon,.hero-class-card > small { font-size: 7px; }
+  .hero-class-card > small { display: none; }
+  .weapon-spec-panel { max-height: 47vh; overflow-y: auto; padding: 10px; }
+  .equip-footer { gap: 8px; padding-top: 8px; }
+  .equip-footer p { font-size: 8px; }
+  .equip-hero-button { min-height: 38px; font-size: 10px; }
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; height: 58px; padding: 3px 6px; }
+  .arcade-touch-button { position: absolute; width: 52px; min-width: 0; min-height: 48px; gap: 2px; padding: 2px; }
+  .arcade-touch-button svg { width: 16px; height: 16px; }
+  .arcade-touch-button span { font-size: 6px; }
+}
+
+/* Keep the five-button layout after legacy mobile rules. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Portrait intro: keep the heading, cast, captions and progress in separate safe zones. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .anime-act-heading {
+    top: max(68px, calc(env(safe-area-inset-top) + 58px));
+    right: 12px;
+    left: 12px;
+    max-width: none;
+    padding: 8px 11px 9px;
+  }
+  .anime-act-heading span { font-size: 8px; letter-spacing: .13em; }
+  .anime-act-heading h1 { font-size: clamp(25px, 7.2vw, 31px); line-height: 1; }
+  .anime-dialogue,.anime-dialogue.is-moros {
+    bottom: max(48px, calc(env(safe-area-inset-bottom) + 42px));
+    min-height: 0;
+    padding: 9px 12px;
+  }
+  .anime-dialogue p { font-size: clamp(12px, 3.5vw, 14px); line-height: 1.35; }
+  .anime-timeline { bottom: max(8px, env(safe-area-inset-bottom)); }
+  .anime-campus-label { right: 12px; bottom: 27%; max-width: 56vw; font-size: 8px; }
+}
+
+.arcade-rotate-notice { z-index: 1000; }
+.rotate-phone-card { width: min(100%, 390px); }
+.rotate-phone-card .rotate-phone-icon { position: relative; display: grid; width: 68px; height: 68px; place-items: center; margin: 0 auto 3px; border: 1px solid #59eee288; border-radius: 20px; color: #68eee5; background: #102432; box-shadow: 0 0 24px #42e5dd22; }
+.rotate-phone-icon > svg:first-child { animation: phone-turn 1.8s ease-in-out infinite; transform-origin: center; }
+.rotate-phone-icon > svg:last-child { position: absolute; right: -7px; bottom: -5px; padding: 3px; border-radius: 50%; color: #071319; background: #68eee5; }
+.rotate-phone-card .eyebrow { margin: 0; color: #68eee5; font-size: 10px; letter-spacing: .14em; }
+.rotate-phone-card h2 { margin: 0; color: #f4f7fb; font-size: 25px; }
+.rotate-phone-card p:not(.eyebrow) { max-width: 32ch; margin: 0; color: #becbd6; font-size: 14px; line-height: 1.55; }
+.arcade-rotate-notice > .rotate-phone-card > .rotate-phone-wait { display: flex; align-items: center; gap: 8px; margin-top: 5px; color: #69eee5; font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1.2; text-align: center; }
+.rotate-phone-wait i { width: 8px; height: 8px; border-radius: 50%; background: #69eee5; box-shadow: 0 0 12px #69eee5; animation: rotate-phone-wait 1s ease-in-out infinite alternate; }
+@keyframes phone-turn { 0%,15% { transform: rotate(0); } 65%,100% { transform: rotate(90deg); } }
+@keyframes rotate-phone-wait { to { opacity: .35; transform: scale(.8); } }
+@media(prefers-reduced-motion:reduce) { .rotate-phone-icon > svg:first-child,.rotate-phone-wait i { animation: none; } }
+
+/* On short landscape screens, keep the floor and characters in view behind floating controls. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .arcade2d-canvas-frame {
+    /* Leave the tap targets a separate strip so they never cover the hero's feet. */
+    inset: 0 0 max(60px, calc(52px + env(safe-area-inset-bottom)));
+  }
+  .arcade2d-canvas {
+    /* Fit the entire 960x540 playfield into the short landscape viewport. */
+    object-fit: fill;
+    aspect-ratio: auto;
+    object-position: center;
+    transform: none;
+  }
+  .arcade-combat-hud {
+    min-height: 48px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px;
+    padding: 3px 6px;
+  }
+  .combat-noni { gap: 6px; }
+  .combat-noni .nino-guide-portrait { width: 34px; height: 34px; flex-basis: 34px; }
+  .combat-noni small { font-size: 7px; }
+  .combat-noni strong { max-width: 24vw; font-size: 9px; }
+  .combat-stat-badges { gap: 3px; }
+  .combat-stat-badges > span { min-width: 48px; padding: 3px 4px; }
+  .combat-stat-badges small { font-size: 6px; }
+  .combat-stat-badges b { font-size: 9px; }
+  .combat-hud-actions { gap: 4px; }
+  .combat-hud-actions button { min-width: 32px; height: 30px; padding: 0 6px; }
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls {
+    right: 0;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    left: 0;
+    width: 100%;
+    height: 48px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .arcade-touch-button,
+  .arcade-touch-button:nth-child(n) {
+    width: 46px;
+    min-height: 46px;
+    gap: 1px;
+    padding: 2px;
+    border-radius: 10px;
+    background: rgba(8,17,31,.78);
+  }
+  .arcade-touch-button svg { width: 17px; height: 17px; }
+  .arcade-touch-button span { font-size: 6px; }
+  .arcade-touch-button:nth-child(2) { left: max(10px, env(safe-area-inset-left)); }
+  .arcade-touch-button:nth-child(3) { left: max(62px, calc(env(safe-area-inset-left) + 58px)); right: auto; }
+  .arcade-touch-button:nth-child(4) { right: max(108px, calc(env(safe-area-inset-right) + 104px)); }
+  .arcade-touch-button:nth-child(5) { right: max(54px, calc(env(safe-area-inset-right) + 50px)); }
+  .arcade-touch-button:nth-child(6) { right: max(0px, env(safe-area-inset-right)); }
+  .arcade-control-hint { display: none; }
+  .arcade2d-boss-health { top: calc(max(6px, env(safe-area-inset-top)) + 52px); }
+  .moros-taunt { top: calc(max(6px, env(safe-area-inset-top)) + 88px); }
+
+  .anime-act-heading {
+    top: max(56px, calc(env(safe-area-inset-top) + 48px));
+    left: 12px;
+    max-width: 44vw;
+    padding: 7px 10px 8px;
+  }
+  .anime-act-heading span { margin-bottom: 3px; font-size: 7px; letter-spacing: .13em; }
+  .anime-act-heading h1 { font-size: clamp(19px, 3.15vw, 27px); line-height: 1; }
+  .anime-story-card {
+    top: max(56px, calc(env(safe-area-inset-top) + 48px));
+    left: 12px;
+    width: min(44vw, 390px);
+    gap: 5px;
+    padding: 9px 11px;
+    transform: none;
+    border-left-width: 3px;
+    animation: anime-story-reveal-landscape .38s cubic-bezier(.16,.9,.22,1) both;
+  }
+  .anime-story-card span { font-size: 7px; letter-spacing: .13em; }
+  .anime-story-card strong { font-size: clamp(14px, 2vw, 18px); line-height: 1.18; }
+  @keyframes anime-story-reveal-landscape { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+  .anime-dialogue,.anime-dialogue.is-moros {
+    top: max(56px, calc(env(safe-area-inset-top) + 48px));
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    width: min(44vw, 390px);
+    min-height: 0;
+    gap: 7px;
+    padding: 8px 10px;
+    clip-path: none;
+    border-radius: 8px;
+  }
+  .anime-dialogue small { font-size: 7px; }
+  .anime-dialogue p { margin-top: 3px; font-size: 11px; line-height: 1.3; }
+  .anime-boss-name { display: none; }
+  .anime-timeline { right: 12px; bottom: 7px; left: 12px; }
+  .anime-timeline > span { font-size: 7px; }
+  .anime-timeline i { height: 2px; }
+  .anime-opening .anime-title-emblem,.scene-4 .anime-title-emblem {
+    top: max(56px, calc(env(safe-area-inset-top) + 48px));
+    right: 12px;
+    bottom: auto;
+    left: 12px;
+    width: auto;
+    max-width: none;
+    padding: 8px 12px;
+  }
+  .anime-opening .anime-title-emblem strong,.scene-4 .anime-title-emblem strong { font-size: clamp(25px, 5vw, 42px); }
+  .anime-opening .anime-title-emblem span,.anime-opening .anime-title-emblem small { font-size: 7px; line-height: 1.3; }
+}
+
+/* Presentation polish: a clear journey, confident choices and consistent feedback. */
+.landing-journey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 17px 0 20px;
+  padding: 0;
+  color: #d4deeb;
+  list-style: none;
+}
+.landing-journey li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  font-size: 10px;
+  font-weight: 650;
+}
+.landing-journey li span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid rgba(101, 236, 228, .38);
+  border-radius: 7px;
+  color: var(--cyan);
+  background: rgba(101, 236, 228, .08);
+  font: 800 8px ui-monospace, Consolas, monospace;
+}
+.scale-option { position: relative; }
+.scale-option.is-selected {
+  border-width: 2px;
+  background: linear-gradient(145deg, rgba(93, 246, 235, .18), rgba(141, 119, 250, .12));
+  box-shadow: 0 0 0 2px rgba(93, 246, 235, .08), 0 8px 22px rgba(30, 211, 204, .12);
+}
+.scale-option.is-selected::after {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  color: #07121c;
+  background: var(--cyan);
+  content: '✓';
+  font-size: 11px;
+  font-weight: 900;
+}
+.scale-option:focus-visible,
+.landing-journey:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.results-grid > .panel,
+.metrics-panel,
+.location-panel {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .16), inset 0 1px rgba(255, 255, 255, .025);
+}
+.score-copy > p + p { margin-top: 7px; }
+.metric-item { min-height: 24px; }
+.metric-track { height: 7px; border: 1px solid rgba(133, 156, 178, .08); }
+.minitest-progress .progress-track { height: 6px; }
+.minitest-progress .progress-fill { box-shadow: 0 0 11px rgba(93, 246, 235, .48); }
+
+@media (max-width: 760px) {
+  .landing-journey { gap: 6px 10px; margin: 14px 0 17px; }
+  .landing-journey li { font-size: 9px; }
+  .landing-journey li span { width: 20px; height: 20px; }
+  .landing-hero .insert-coin-button { min-height: 48px; }
+}
+@media (max-width: 420px) {
+  .landing-journey { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .landing-journey li { min-height: 24px; }
+  .landing-hero .landing-journey { margin: 12px 0 15px; }
+  .noni-hologram { right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); width: auto; }
+  .app-shell-landing .noni-hologram { position: static; width: 100%; margin: 0 0 14px; }
+  .noni-holo-caption, .noni-frequency, .noni-holo-label { display: none; }
+  .noni-holo-presence { gap: 0; padding: 4px; }
+  .noni-holo-orb { width: 38px; height: 38px; }
+  .noni-holo-voice { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scale-option, .minitest-progress .progress-fill { transition: none; }
+}
+
+/* Touch screens need a fixed safe lane for the controls, regardless of viewport reporting. */
+@media (pointer: coarse) {
+  .arcade2d-canvas-frame {
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+  .arcade2d-canvas {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: fill;
+    object-position: center;
+  }
+}
+
+/* Floating translucent arcade controls for phones held sideways. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .arcade-cabinet-body > .arcade-control-panel.arcade-touch-controls {
+    z-index: 8;
+    right: 0;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 0;
+    width: 100%;
+    height: 76px;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .arcade-touch-button[data-action] {
+    top: 50%;
+    display: flex;
+    width: clamp(58px, 8vw, 74px);
+    height: clamp(58px, 8vw, 74px);
+    min-width: 58px;
+    min-height: 58px;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 3px 4px;
+    transform: translateY(-50%);
+    border: 1px solid rgba(228, 240, 255, .26);
+    border-radius: 50%;
+    color: #f5f8ff;
+    background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.12), rgba(255,255,255,.035) 38%, rgba(7,14,25,.32) 100%);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.09), 0 3px 10px rgba(0,0,0,.16);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .arcade-touch-button[data-action]:active,
+  .arcade-touch-button[data-action].is-active {
+    border-color: rgba(101, 244, 233, .9);
+    background: radial-gradient(circle at 35% 28%, rgba(103,244,233,.55), rgba(30,112,129,.62) 50%, rgba(7,14,25,.82));
+    box-shadow: inset 0 0 15px rgba(101,244,233,.24), 0 0 18px rgba(101,244,233,.34);
+  }
+
+  .arcade-touch-button[data-action] svg {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 auto;
+  }
+
+  .arcade-touch-button[data-action] span {
+    font-size: 6px;
+    line-height: 1;
+    letter-spacing: .08em;
+  }
+
+  .arcade-touch-button[data-action="left"] { left: max(14px, env(safe-area-inset-left)); right: auto; }
+  .arcade-touch-button[data-action="right"] { left: max(84px, calc(env(safe-area-inset-left) + 80px)); right: auto; }
+  .arcade-touch-button[data-action="up"] { right: max(164px, calc(env(safe-area-inset-right) + 160px)); left: auto; }
+  .arcade-touch-button[data-action="fire"] { right: max(88px, calc(env(safe-area-inset-right) + 84px)); left: auto; }
+  .arcade-touch-button[data-action="grenade"] { right: max(14px, env(safe-area-inset-right)); left: auto; }
+}
+
+/* Keep touchscreen landscape playfields proportional and clear of the control row. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .arcade2d-canvas-frame {
+    inset: 0 0 max(86px, calc(76px + env(safe-area-inset-bottom) + 10px));
+  }
+  .arcade2d-canvas {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center bottom;
+  }
+}
+
+/* Campus Arcade palette: midnight navy, cool titanium, electric turquoise and amber. */
+body::before { background: radial-gradient(ellipse 48% 38% at 50% -8%, color-mix(in srgb, var(--palette-turquoise), transparent 88%), transparent 78%), radial-gradient(ellipse 42% 34% at 100% 35%, color-mix(in srgb, var(--palette-accent), transparent 94%), transparent 80%); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline-color: var(--palette-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--palette-accent), transparent 78%); }
+::selection { color: var(--palette-background); background: var(--palette-accent); }
+
+/* Cool light surfaces use navy text for strong contrast. */
+.accessibility-menu,
+.how-card,
+.question-card,
+.aside-card,
+.bonus-card,
+.panel,
+.career-detail-card,
+.career-featured-card,
+.university-card,
+.auth-card,
+.admin-card,
+.applicant-banner,
+.minitest-card,
+.character-insert,
+.character-cinematic,
+.character-select-panel,
+.weapon-spec-panel,
+.character-transform,
+.arcade-rotate-notice > div,
+.rotate-phone-card,
+.anime-dialogue,
+.anime-story-card {
+  --text: var(--palette-background);
+  --muted: #34495A;
+  --subtle: #3B5162;
+  --cyan: #087C86;
+  --purple: #3B5B75;
+  color: var(--palette-background);
+  border-color: color-mix(in srgb, var(--palette-background), transparent 70%);
+  background: var(--palette-secondary);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--palette-background), transparent 76%);
+}
+.panel,
+.applicant-banner,
+.career-featured-card,
+.career-detail-card,
+.university-card { background: var(--palette-secondary); }
+.career-featured-columns section { background: color-mix(in srgb, var(--palette-secondary), var(--palette-background) 7%); border-color: color-mix(in srgb, var(--palette-background), transparent 78%); }
+.how-card h3, .how-card p, .panel h2, .panel h3, .panel h4, .panel p,
+.question-card h3, .question-card p, .aside-card h3, .aside-card p,
+.bonus-card h3, .bonus-card p, .career-detail-card h4, .career-featured-card h3,
+.career-featured-card h4, .career-featured-card p, .career-featured-card li,
+.university-card h4, .university-card p, .minitest-card h1, .minitest-card h2,
+.minitest-card h3, .minitest-card p, .character-select-panel h2,
+.weapon-spec-panel h3, .character-transform h2, .character-transform p,
+.anime-dialogue p, .anime-story-card strong { color: var(--palette-background); }
+.how-card .step-index, .career-featured-note, .catalog-note { color: #3B5162; }
+.how-card { background: linear-gradient(var(--palette-secondary), var(--palette-secondary)) padding-box, linear-gradient(130deg, color-mix(in srgb, var(--step-color), transparent 43%), color-mix(in srgb, var(--palette-turquoise), transparent 64%)) border-box; }
+
+/* Amber is reserved for primary actions and the important active state. */
+.primary-button,
+.insert-coin-button,
+.minitest-play-button,
+.nav-next,
+.equip-hero-button,
+.transform-continue,
+.arcade-rotate-notice button,
+.arcade-game-over button,
+.full-button,
+.continue-button,
+.retry-button,
+.results-button,
+.character-transform .transform-continue {
+  color: var(--palette-background) !important;
+  border-color: var(--palette-accent) !important;
+  background: var(--palette-accent) !important;
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--palette-accent), transparent 76%);
+}
+.nav-back,
+.icon-button,
+.profile-button,
+.quiet-button,
+.small-control,
+.round-control,
+.chat-action,
+.close-button,
+.map-select-button,
+.locate-button,
+.maps-directions-button,
+.university-more,
+.character-back,
+.minitest-change-button {
+  color: var(--palette-secondary);
+  border-color: var(--palette-secondary);
+  background: var(--palette-background);
+}
+
+/* Case choices retain their career-family label/icon colors. */
+.arcade-vocational-options button,
+.minitest-scenario-option,
+.minitest-activity-option,
+.minitest-area-option,
+.scale-option,
+.likert-option {
+  color: var(--palette-secondary);
+  border-color: var(--palette-secondary);
+  background: var(--palette-background);
+}
+.arcade-vocational-options button { border-left: 4px solid var(--palette-secondary); }
+.arcade-vocational-options button strong,
+.arcade-vocational-options button i { color: var(--area-color); }
+.arcade-vocational-options button span { color: var(--palette-secondary); }
+.arcade-vocational-options button.is-selected,
+.minitest-scenario-option.is-selected,
+.minitest-activity-option.is-selected,
+.minitest-area-option.is-selected,
+.scale-option.is-selected,
+.likert-option.selected {
+  color: var(--palette-background);
+  border-color: var(--palette-accent);
+  background: var(--palette-accent);
+}
+.minitest-activity-option .activity-option-title,
+.minitest-area-option strong { color: var(--area-color); }
+.minitest-scenario-option strong { color: var(--area-color); }
+
+/* Game controls use navy/titanium; firing is the amber control. */
+.arcade-touch-button,
+.arcade-touch-button[data-action] {
+  color: var(--palette-secondary) !important;
+  border: 1px solid var(--palette-secondary) !important;
+  background: var(--palette-background) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--palette-secondary), transparent 86%), 0 3px 10px #120b16;
+}
+.arcade-touch-button[data-action="fire"] {
+  color: var(--palette-background) !important;
+  border-color: var(--palette-accent) !important;
+  background: var(--palette-accent) !important;
+}
+.arcade-touch-button[data-action]:active,
+.arcade-touch-button[data-action].is-active { filter: brightness(1.16); }
+.arcade-control-hint { color: var(--palette-secondary); border-color: color-mix(in srgb, var(--palette-secondary), transparent 24%); background: var(--palette-background); }
+
+/* The intro and hero-selection chrome follow the campus arcade palette, not hero art. */
+.landing-arcade-visual { border-color: var(--palette-secondary); background: linear-gradient(var(--palette-background), var(--palette-background)) padding-box, linear-gradient(135deg, var(--palette-secondary), var(--palette-accent)) border-box; }
+.landing-grid { background-image: linear-gradient(color-mix(in srgb, var(--palette-secondary), transparent 70%) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--palette-accent), transparent 72%) 1px, transparent 1px); }
+.landing-sun, .cinematic-sun { background: repeating-linear-gradient(to bottom, var(--palette-accent) 0 9px, #D99113 10px 13px, transparent 14px 18px), linear-gradient(#FFE091, var(--palette-accent)); box-shadow: 0 0 40px color-mix(in srgb, var(--palette-accent), transparent 58%); }
+.landing-journey, .landing-tags span { color: var(--palette-secondary); }
+.landing-journey li span { color: var(--palette-accent); border-color: color-mix(in srgb, var(--palette-accent), transparent 30%); background: color-mix(in srgb, var(--palette-accent), transparent 90%); }
+.character-select-panel, .character-insert, .character-cinematic, .weapon-spec-panel { border-color: var(--palette-secondary); background: var(--palette-secondary); }
+.hero-class-card { color: var(--palette-background); background: var(--palette-secondary); }
+.hero-class-card .suggested-badge { color: var(--palette-background); border-color: color-mix(in srgb, var(--palette-background), transparent 70%); background: color-mix(in srgb, var(--palette-secondary), var(--palette-background) 12%); }
+.hero-class-card.is-equipped { border-color: var(--hero-color); }
+.anime-act-heading { color: var(--palette-secondary); border-left-color: var(--palette-accent); }
+.anime-story-card { border-color: var(--palette-accent); }
+.anime-dialogue { border-left-color: var(--palette-accent); }
+.anime-dialogue.is-moros { border-left-color: var(--palette-moros); }
+.anime-dialogue.is-moros { background: var(--palette-secondary); }
+.anime-dialogue.is-moros small, .anime-boss-name, .moros-danger { color: var(--palette-moros); }
+.anime-opening { color: var(--palette-secondary); background: var(--palette-background); }
+.anime-ground { background-image: linear-gradient(color-mix(in srgb, var(--palette-moros), transparent 30%) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--palette-secondary), transparent 48%) 1px, transparent 1px); }
+.anime-opening.scene-3 .anime-ground, .anime-opening.scene-1 .anime-ground { background-image: linear-gradient(color-mix(in srgb, var(--palette-accent), transparent 30%) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--palette-secondary), transparent 48%) 1px, transparent 1px); }
+.anime-foreground i { background: linear-gradient(0deg, #FFC56F, var(--palette-accent)); box-shadow: 0 0 13px var(--palette-accent); }
+.anime-foreground i:nth-child(3n) { background: var(--palette-secondary); box-shadow: 0 0 15px var(--palette-secondary); }
+.arcade-cabinet { background: var(--palette-background); }
+.arcade-cabinet-body { border-color: color-mix(in srgb, var(--palette-secondary), transparent 24%); background: var(--palette-background); box-shadow: 0 0 28px color-mix(in srgb, var(--palette-accent), transparent 90%); }
+.arcade-cabinet-backdrop::after { background-image: linear-gradient(color-mix(in srgb, var(--palette-secondary), transparent 76%) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--palette-accent), transparent 80%) 1px, transparent 1px); }
+.character-transform, .arcade-rotate-notice > div { color: var(--palette-background); border-color: var(--palette-secondary); background: var(--palette-secondary); }
+.arcade-rotate-notice { background: color-mix(in srgb, var(--palette-background), transparent 12%); }
+.arcade-rotate-notice > div button { color: var(--palette-background); border-color: var(--palette-accent); background: var(--palette-accent); }
+
+/* Keep the accessibility toggle on this same palette. */
+:root[data-contrast="high"] .panel,
+:root[data-contrast="high"] .auth-card,
+:root[data-contrast="high"] .admin-card,
+:root[data-contrast="high"] .minitest-card,
+:root[data-contrast="high"] .character-select-panel,
+:root[data-contrast="high"] .weapon-spec-panel,
+:root[data-contrast="high"] .applicant-banner { color: var(--palette-background); background: var(--palette-secondary); border-color: var(--palette-background); }
+:root[data-contrast="high"] .minitest-area-option,
+:root[data-contrast="high"] .scale-option,
+:root[data-contrast="high"] .minitest-scenario-option { color: var(--palette-secondary); background: var(--palette-background); border-color: var(--palette-secondary); }
+:root[data-contrast="high"] .minitest-area-option.is-selected,
+:root[data-contrast="high"] .scale-option.is-selected,
+:root[data-contrast="high"] .minitest-scenario-option.is-selected { color: var(--palette-background); background: var(--palette-accent); border-color: var(--palette-accent); }
+
+/* Remaining action and utility controls use only palette roles. */
+.insert-coin-button, .minitest-play-button, .how-bottom-cta, .arcade-vocational-confirm,
+.arcade2d-start-overlay button, .arcade2d-end-card button, .results-button,
+.retry-button, .continue-button { color: var(--palette-background) !important; border-color: var(--palette-accent) !important; background: var(--palette-accent) !important; }
+.moros-stage-cta { color: var(--palette-secondary) !important; border-color: var(--palette-moros) !important; background: var(--palette-moros) !important; }
+.audio-toggle, .anime-audio, .anime-skip, .combat-hud-actions button, .noni-holo-voice { color: var(--palette-secondary); border-color: var(--palette-secondary); background: var(--palette-background); }
+.main-nav button, .landing-scroll { color: var(--palette-secondary); }
+.main-nav button:hover, .landing-scroll:hover { color: var(--palette-accent); }
+.step-marker { color: var(--palette-background); background: var(--palette-secondary); border-color: var(--palette-secondary); }
+.step-marker.current { color: var(--palette-background); background: var(--palette-accent); border-color: var(--palette-accent); }
+.step-marker.completed { color: var(--palette-background); background: color-mix(in srgb, var(--palette-accent), var(--palette-secondary) 55%); border-color: var(--palette-accent); }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { color: var(--palette-background); border-color: color-mix(in srgb, var(--palette-background), transparent 48%); background: var(--palette-secondary); }
+.university-search input { color: var(--palette-background); }
+
+/* Finish the palette pass on older components that kept their original colors. */
+.auth-tabs { color: var(--palette-secondary); border-color: color-mix(in srgb, var(--palette-background), transparent 70%); background: var(--palette-background); }
+.auth-tab { color: var(--palette-secondary); }
+.auth-tab.is-active, .auth-tab[aria-selected="true"] { color: var(--palette-background); border-color: var(--palette-accent); background: var(--palette-accent); }
+.auth-card .auth-tab:not(.is-active):hover { color: var(--palette-accent); }
+
+.noni-holo-caption { color: var(--palette-background); border-color: var(--palette-background); background: var(--palette-secondary); box-shadow: 0 8px 24px color-mix(in srgb, var(--palette-background), transparent 74%); }
+.noni-holo-caption strong, .noni-frequency { color: var(--palette-accent); }
+.noni-holo-presence { border-color: var(--palette-secondary); background: var(--palette-background); box-shadow: 0 0 18px color-mix(in srgb, var(--palette-accent), transparent 78%); }
+.noni-holo-orb { border-color: var(--palette-accent); background: radial-gradient(circle at 35% 28%, var(--palette-secondary), var(--palette-accent) 54%, var(--palette-background) 82%); box-shadow: 0 0 14px color-mix(in srgb, var(--palette-accent), transparent 35%); }
+.noni-holo-orb i { border-color: color-mix(in srgb, var(--palette-accent), transparent 35%); }
+.noni-holo-label strong, .noni-holo-label small { color: var(--palette-secondary); }
+.noni-holo-voice, .noni-holo-voice:hover, .noni-holo-voice[aria-pressed="false"] { color: var(--palette-secondary); border-color: var(--palette-secondary); background: var(--palette-background); }
+
+.arcade-vocational-overlay { background: color-mix(in srgb, var(--palette-background), transparent 12%); }
+.arcade-vocational-card { color: var(--palette-background); border-color: var(--palette-background); background: var(--palette-secondary); box-shadow: 0 22px 80px color-mix(in srgb, var(--palette-background), transparent 20%); }
+.arcade-vocational-card h2, .arcade-vocational-context, .arcade-vocational-footer { color: var(--palette-background); }
+.arcade-vocational-card > .eyebrow, .arcade-vocational-hint { color: var(--palette-accent); }
+.arcade-vocational-progress { background: color-mix(in srgb, var(--palette-background), transparent 82%); }
+.arcade-vocational-progress > i { background: var(--palette-accent); }
+.arcade-vocational-options button { color: var(--palette-secondary); border-color: var(--palette-secondary); background: var(--palette-background); }
+.arcade-vocational-options button p, .arcade-vocational-options button small { color: var(--palette-secondary); }
+.arcade-vocational-options button.is-selected { color: var(--palette-background); border-color: var(--palette-accent); background: var(--palette-accent); }
+.arcade-vocational-options button.is-selected p, .arcade-vocational-options button.is-selected small { color: var(--palette-background); }
+.arcade-vocational-options button.is-selected strong { color: var(--palette-background); }
+
+.minitest-noni-message, .minitest-interest-note, .minitest-helper, .question-helper { color: var(--palette-background); border-color: color-mix(in srgb, var(--palette-accent), transparent 35%); background: color-mix(in srgb, var(--palette-secondary), var(--palette-accent) 8%); }
+.minitest-noni-message strong, .minitest-interest-note strong, .minitest-helper strong, .question-helper strong { color: var(--palette-background); }
+.minitest-progress, .mini-test-progress { background: color-mix(in srgb, var(--palette-background), var(--palette-secondary) 20%); }
+.minitest-progress > i, .mini-test-progress > i { background: var(--palette-accent); }
+.minitest-area-option:disabled, .scale-option:disabled { opacity: .78; }
+
+.hero-attribute, .hero-class-card > small, .hero-class-weapon, .hero-career-tags span, .equip-footer p { color: var(--palette-background); }
+.hero-attribute i { background: color-mix(in srgb, var(--palette-background), transparent 82%); }
+.hero-attribute i.is-filled { background: var(--hero-color); }
+
+.arcade-combat-hud { color: var(--palette-secondary); border-color: var(--palette-secondary); background: color-mix(in srgb, var(--palette-background), transparent 8%); }
+.arcade-combat-hud strong, .arcade-combat-hud span { color: var(--palette-secondary); }
+.arcade-combat-hud .moros, .moros-health, .moros-warning { color: var(--palette-moros); border-color: var(--palette-moros); }
+
+/* Align the remaining old mini-test and cinematic details with the same palette. */
+.minitest-overlay, .minitest-results { background: color-mix(in srgb, var(--palette-background), transparent 8%); }
+.minitest-progress .progress-track { background: color-mix(in srgb, var(--palette-background), var(--palette-secondary) 24%); }
+.minitest-progress .progress-fill { background: var(--palette-accent); box-shadow: 0 0 10px color-mix(in srgb, var(--palette-accent), transparent 45%); }
+.minitest-non-message { color: var(--palette-background); border-color: color-mix(in srgb, var(--palette-accent), transparent 35%); background: color-mix(in srgb, var(--palette-secondary), var(--palette-accent) 10%); }
+.minitest-non-message svg { color: var(--palette-accent); }
+.minitest-area-confirm, .minitest-hero-suggestion { color: var(--palette-background); border-color: color-mix(in srgb, var(--palette-background), transparent 82%); background: color-mix(in srgb, var(--palette-secondary), var(--palette-background) 6%); }
+.minitest-area-confirm h3, .minitest-area-confirm p, .minitest-confirm-heading span,
+.minitest-hero-suggestion p, .minitest-change-button, .minitest-note { color: var(--palette-background); }
+.minitest-area-option:disabled { opacity: 1; background: color-mix(in srgb, var(--palette-background), var(--palette-secondary) 19%); }
+.minitest-area-option:disabled small { color: var(--palette-secondary); opacity: .9; }
+.minitest-area-option:disabled .minitest-area-check { border-color: var(--palette-secondary); }
+
+.anime-opening::before { position: absolute; z-index: 0; inset: 0; content: ""; background: color-mix(in srgb, var(--palette-background), transparent 86%); mix-blend-mode: multiply; pointer-events: none; }
+.anime-act-heading { border-left-color: var(--palette-accent); background: linear-gradient(90deg, color-mix(in srgb, var(--palette-background), transparent 8%), color-mix(in srgb, var(--palette-background), transparent 42%) 82%, transparent); }
+.anime-act-heading span, .anime-story-card span { color: var(--palette-accent); }
+.anime-act-heading h1 { color: var(--palette-secondary); text-shadow: 0 2px 10px var(--palette-background); }
+.anime-story-card { border-color: var(--palette-accent); border-left-color: var(--palette-accent); background: color-mix(in srgb, var(--palette-secondary), transparent 2%); box-shadow: 0 14px 42px color-mix(in srgb, var(--palette-background), transparent 26%); }
+.anime-story-card strong { color: var(--palette-background); text-shadow: none; }
+.anime-dialogue { border-left-color: var(--palette-accent); background: var(--palette-secondary); box-shadow: 0 12px 34px color-mix(in srgb, var(--palette-background), transparent 70%); }
+.anime-dialogue small { color: var(--palette-accent); }
+.anime-dialogue p { color: var(--palette-background); }
+.anime-dialogue.is-moros { border-left-color: var(--palette-moros); }
+.anime-dialogue.is-moros small, .anime-boss-name, .moros-danger { color: var(--palette-moros); }
+.anime-dialogue-portrait { border-color: var(--palette-background); background: var(--palette-secondary); box-shadow: 0 0 12px color-mix(in srgb, var(--palette-accent), transparent 54%); }
+.anime-skip, .anime-audio { color: var(--palette-secondary); border-color: var(--palette-secondary); background: var(--palette-background); box-shadow: none; }
+.anime-skip { color: var(--palette-background); border-color: var(--palette-accent); background: var(--palette-accent); }
+.anime-timeline { color: var(--palette-secondary); }
+.anime-timeline i { background: color-mix(in srgb, var(--palette-secondary), transparent 65%); }
+.anime-timeline i.is-active { background: var(--palette-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--palette-accent), transparent 40%); }
+.anime-campus-label { color: var(--palette-secondary); text-shadow: none; }
+.anime-campus-label b { color: var(--palette-accent); }
+.anime-title-emblem span, .anime-title-emblem small { color: var(--palette-secondary); }
+.anime-title-emblem strong, .anime-title-emblem strong b { color: var(--palette-accent); }
+.anime-title-emblem { border-color: color-mix(in srgb, var(--palette-accent), transparent 25%); }
+
+.hero-attribute, .hero-class-card > small, .hero-class-weapon, .hero-career-tags span, .equip-footer p { color: var(--palette-background); }
+.hero-class-card .hero-class-family, .hero-career-tags span { color: var(--hero-color); }
+.weapon-spec-panel, .weapon-spec-panel p, .weapon-spec-panel small, .weapon-spec-panel label { color: var(--palette-background); }
+.how-card-top { color: var(--step-color); }
+
+/* A clearer three-step surface system keeps paragraphs, cards and controls distinct. */
+.accessibility-menu,
+.how-card,
+.question-card,
+.aside-card,
+.bonus-card,
+.panel,
+.career-detail-card,
+.career-featured-card,
+.university-card,
+.auth-card,
+.admin-card,
+.applicant-banner,
+.minitest-card,
+.character-select-panel,
+.rotate-phone-card,
+.character-transform,
+.arcade-rotate-notice > div,
+.arcade-vocational-card,
+.anime-dialogue {
+  color: var(--palette-ink);
+  background: var(--palette-panel);
+}
+
+.career-featured-columns section,
+.weapon-spec-panel,
+.character-insert,
+.character-cinematic,
+.minitest-area-confirm,
+.minitest-hero-suggestion,
+.anime-story-card {
+  color: var(--palette-ink);
+  background: var(--palette-panel-raised);
+}
+
+.career-featured-columns section { border-color: color-mix(in srgb, var(--palette-ink), transparent 82%); }
+.character-select-panel, .character-transform, .weapon-spec-panel { border-color: color-mix(in srgb, var(--palette-ink), transparent 78%); }
+.hero-class-card { color: var(--palette-ink); background: var(--palette-panel-raised); }
+.hero-class-card .hero-class-area,
+.hero-class-card .hero-class-family,
+.hero-class-card .hero-class-weapon { color: color-mix(in srgb, var(--hero-color), var(--palette-ink) 52%); }
+.hero-class-card .hero-class-weapon svg { color: color-mix(in srgb, var(--hero-color), var(--palette-ink) 44%); }
+
+/* Amber and turquoise remain bright on dark UI; text accents use darker ink on light cards. */
+.minitest-card .eyebrow,
+.minitest-area-confirm .eyebrow,
+.arcade-vocational-card > .eyebrow,
+.arcade-vocational-hint,
+.minitest-non-message svg,
+.anime-story-card span,
+.anime-dialogue:not(.is-moros) small { color: var(--palette-accent-ink); }
+.minitest-card .eyebrow strong,
+.minitest-area-confirm .minitest-confirm-heading span { color: var(--palette-turquoise-ink); }
+.anime-dialogue.is-moros small,
+.anime-boss-name,
+.moros-danger { color: var(--palette-danger-ink); }
+.hero-class-card .suggested-badge { color: var(--palette-ink); background: var(--palette-panel-inset); }
+.minitest-noni-message,
+.minitest-interest-note,
+.minitest-helper,
+.question-helper { color: var(--palette-ink); background: var(--palette-panel-raised); }
+.minitest-area-option:disabled,
+.scale-option:disabled,
+.minitest-scenario-option:disabled { opacity: 1; }
+.minitest-area-option:disabled small { color: var(--palette-secondary); opacity: 1; }
+.minitest-activity-option.is-selected .minitest-activity-check,
+.minitest-area-option.is-selected .minitest-area-check { color: var(--palette-accent); border-color: var(--palette-background); background: var(--palette-background); }
+.minitest-area-option.is-selected strong,
+.minitest-area-option.is-selected small,
+.minitest-scenario-option.is-selected strong,
+.minitest-scenario-option.is-selected .scenario-area-label,
+.minitest-activity-option.is-selected .activity-option-title { color: var(--palette-background); }
+.scale-option.is-selected .scale-value { color: var(--palette-background); }
+
+h1, h2, h3, .character-select-heading h2, .arcade-vocational-card h2 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -.018em;
+}
+
+/* The transform screen uses the same light surface as the rest of the game UI. */
+.character-transform .eyebrow { color: var(--palette-turquoise-ink); }
+.character-transform h2 { color: var(--palette-ink); }
+.character-transform > p:not(.eyebrow),
+.character-transform > small { color: var(--palette-ink-muted); }
+.character-transform > strong { color: var(--palette-accent-ink); }

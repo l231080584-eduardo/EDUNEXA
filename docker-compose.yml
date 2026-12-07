@@ -5,9 +5,9 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: Upiicsa1
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env con una clave segura}
     ports:
-      - "1433:1433"
+      - "127.0.0.1:11433:1433"
     volumes:
       - mssql_data:/var/opt/mssql
     healthcheck:
@@ -38,13 +38,15 @@ services:
       DB_PORT: 1433
       DB_NAME: ENUDEXA_DB
       DB_USER: sa
-      DB_PASSWORD: Upiicsa1
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env con una clave segura}
       DB_URL: jdbc:sqlserver://db:1433;databaseName=ENUDEXA_DB;encrypt=false;trustServerCertificate=true
-      CORS_ORIGIN: http://localhost:5173,http://localhost:80,http://localhost,https://diy-reconstruction-previews-headers.trycloudflare.com,https://*.trycloudflare.com
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173,http://localhost:80,http://localhost}
       INGESTION_SOLO_TECNM: ${INGESTION_SOLO_TECNM:-false}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      REGIONAL_SCHOOLS_ENABLED: ${REGIONAL_SCHOOLS_ENABLED:-true}
+      VINCULACION_ACCOUNTS: ${VINCULACION_ACCOUNTS:-}
+      APP_AUTH_SECRET: ${APP_AUTH_SECRET:?Define APP_AUTH_SECRET con al menos 32 bytes aleatorios}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       db:
         condition: service_healthy
